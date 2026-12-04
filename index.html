@@ -340,7 +340,7 @@ const sel=(id,opts,v)=>`<label><select id="${id}">${opts.map(o=>{const[val,txt]=
 const chips=(arr,on,attr)=>`<div class="chips">${arr.map(c=>`<button class="chip${c===on?" on":""}" data-${attr}="${esc(c)}">${esc(c)}</button>`).join("")}</div>`;
 const teamOpts=()=>[["all","All Teams"],...DATA.teams.map((t,i)=>[i,t.short])];
 
-function render(keepScroll){try{resolveFinals()}catch(e){}
+function render(keepScroll){FEEDC=null;try{resolveFinals()}catch(e){}
  document.documentElement.style.setProperty("--g",col(DATA.brand.accent,"#1a8a3c"));
  $("brand").innerHTML=okImg(DATA.brand.logo)?`<img src="${esc(DATA.brand.logo)}" alt="${esc(DATA.brand.name)}">`:`<svg width="22" height="24" viewBox="0 0 22 24"><path d="M2 2h18v9c0 6-4 10-9 12C6 21 2 17 2 11z" fill="var(--g)"/><path d="M6 7l5 4 5-4M6 12l5 4 5-4" stroke="#fff" stroke-width="2.2" fill="none"/></svg>${esc(DATA.brand.name)}`;
  $("nav").innerHTML=NAV.map(([k,l,p])=>`<button class="${S.tab===k?"on":""}" data-nav="${k}"><svg viewBox="0 0 24 24">${p}</svg>${l}</button>`).join("");
@@ -358,12 +358,12 @@ const vidOver=v=>`<span class="dur">${esc(v.dur)}</span><span class="play"></spa
 const vidCard=(v,i)=>`<button class="vc" data-vid="${i}">${media(v.img,team(v.home),team(v.away),i+40,"",vidOver(v))}<div class="b"><h4>${esc(team(v.home).short)} v ${esc(team(v.away).short)}</h4><div class="meta">${esc(v.kind)} · Rd ${esc(v.round)}</div></div></button>`;
 const vidRow=(v,i)=>`<button class="row" data-vid="${i}">${media(v.img,team(v.home),team(v.away),i+40,"",vidOver(v))}<div><span class="tag">${esc(v.kind)}</span><h3>${esc(team(v.home).short)} v ${esc(team(v.away).short)}</h3><div class="meta">${esc(DATA.season.comp)} / ${esc(DATA.season.year)} / Round ${esc(v.round)}</div><div class="meta">${esc(v.ago)}</div></div></button>`;
 const V={
-featured(){const N=DATA.news,hero=N.slice(0,3),vids=DATA.videos.slice(0,3),more=N.slice(3,6);
+featured(){const N=feed(),hero=N.slice(0,3),vids=DATA.videos.slice(0,3),more=N.slice(3,6);
  return(hero.length?`<div class="hero" id="hero">${hero.map((n,i)=>`<button class="slide" data-art="${i}">${media(n.img,team(n.team),null,i)}<h3>${esc(n.title)}</h3><p>${esc(n.ago)}</p></button>`).join("")}</div><div class="dots" id="dots">${hero.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div>`:`<div class="empty">No stories yet. Add some in the editor.</div>`)+
  (vids.length?`<div class="sec"><div class="sh"><h2>Must-watch videos</h2><button class="see" data-goto="watch">See all ›</button></div></div><div class="vg">${vids.map(vidCard).join("")}</div>`:"")+
  (more.length?`<div class="sec"><div class="sh"><h2>Latest news</h2><button class="see" data-goto="news">See all ›</button></div><div class="card">${more.map((n,i)=>newsRow(n,i+3)).join("")}</div></div>`:"")},
-news(){const list=DATA.news.map((n,i)=>[n,i]).filter(([n])=>S.newsTag==="Latest"||n.tag===S.newsTag);
- return chips(["Latest",...TAGS],S.newsTag,"tag")+`<div class="list">${list.length?list.map(([n,i])=>newsRow(n,i)).join(""):`<div class="empty">No ${esc(S.newsTag)} stories yet.</div>`}</div>`},
+news(){const F=feed(),TG=[...new Set([...F.map(n=>n.tag),...TAGS])];const list=F.map((n,i)=>[n,i]).filter(([n])=>S.newsTag==="Latest"||n.tag===S.newsTag);
+ return chips(["Latest",...TG],S.newsTag,"tag")+`<div class="list">${list.length?list.map(([n,i])=>newsRow(n,i)).join(""):`<div class="empty">No ${esc(S.newsTag)} stories yet.</div>`}</div>`},
 watch(){const list=DATA.videos.map((v,i)=>[v,i]).filter(([v])=>S.kind==="All"||v.kind===S.kind);
  return chips(["All",...KINDS],S.kind,"kind")+`<div class="list">${list.length?list.map(([v,i])=>vidRow(v,i)).join(""):`<div class="empty">No videos here yet.</div>`}</div>`},
 moments(){const M=DATA.moments;if(!M.length)return`<div class="empty">No moments yet. Add some in the editor.</div>`;
@@ -396,13 +396,66 @@ function finalsView(){const FR=DATA.finals.rounds;
  const side=(i,sc,res)=>{const t=tTeam(i);return`<div class="ft ${res}">${t?crest(t):`<span class="tbc">?</span>`}<b>${t?esc(t.short):"TBC"}</b><span class="sc">${sc===""||sc==null?"":esc(sc)}</span></div>`};
  return`${isAdmin?`<div class="dbar"><button class="ab" data-fedit>Edit finals</button></div>`:""}<div class="fwrap">${FR.map((r,ri)=>`<div class="fwk${ri===FR.length-1&&/grand/i.test(r.name||"")?" gf":""}"><h3>${esc(r.name||`Finals Week ${ri+1}`)}</h3>${(r.matches||[]).length?(r.matches||[]).map(m=>{const fin=done(m),hw=fin&&m.hs>m.as,aw=fin&&m.as>m.hs;
   return`<div class="fmc">${m.label?`<div class="fl">${esc(m.label)}</div>`:""}${side(m.h,fin?m.hs:"",hw?"win":aw?"lose":"")}${side(m.a,fin?m.as:"",aw?"win":hw?"lose":"")}<div class="fm">${fin?"Full time":`${shortDay(m.date)} · ${esc(m.time||"TBC")}`}${m.venue?` · ${esc(m.venue)}`:""}</div></div>`}).join(""):`<div class="empty">Games to be confirmed</div>`}</div>`).join("")}</div>`}
+/* ===== auto news: written from the season's real results ===== */
+let FEEDC=null;
+function feed(){if(FEEDC)return FEEDC;let auto=[];try{if(DATA.autoNews!==false)auto=autoNews()}catch(e){auto=[]}FEEDC=[...auto,...DATA.news];return FEEDC}
+function autoNews(){const out=[],N=DATA.draw.length,FR=(DATA.finals&&DATA.finals.rounds)||[],SN=(DATA.seasons&&DATA.seasons[S.season]&&DATA.seasons[S.season].name)||"the season";
+ const nm=i=>(team(i)||{}).short||"TBC",full=i=>(team(i)||{}).name||"TBC";
+ const hash=t=>{let h=7;for(const c of String(t))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
+ const pick=(arr,k)=>arr[hash(k)%arr.length];
+ const fill=(t,o)=>t.replace(/\{(\w+)\}/g,(_,k)=>o[k]);
+ const when=d=>{const x=pDate(d);return x?shortDay(d):""};
+ const LADf=ladder(),pos=i=>LADf.findIndex(r=>r.i===+i)+1;
+ // every finished regular-season game, in order
+ const games=[];DATA.draw.forEach((r,ri)=>(r.matches||[]).forEach((m,mi)=>{if(done(m)&&team(m.h)&&team(m.a)&&+m.h!==+m.a)games.push({m,ri,mi})}));
+ games.sort((x,y)=>x.ri-y.ri||(x.m.date||"").localeCompare(y.m.date||""));
+ const lastR=games.length?games[games.length-1].ri:-1;
+ // form streaks
+ const form={};games.forEach(({m})=>{const r=m.hs>m.as?["W","L"]:m.hs<m.as?["L","W"]:["D","D"];(form[m.h]=form[m.h]||[]).push(r[0]);(form[m.a]=form[m.a]||[]).push(r[1])});
+ const streak=i=>{const f=form[i]||[];if(!f.length)return{t:"",n:0};const t=f[f.length-1];let n=0;for(let k=f.length-1;k>=0&&f[k]===t;k--)n++;return{t,n}};
+ const report=(g,label)=>{const m=g.m,hw=m.hs>m.as,dr=m.hs===m.as,W=hw?m.h:m.a,L=hw?m.a:m.h,ws=Math.max(m.hs,m.as),ls=Math.min(m.hs,m.as),mg=ws-ls,k=`${g.ri}-${g.mi}-${m.h}-${m.a}`;
+  const o={W:nm(W),L:nm(L),ws,ls,H:nm(m.h),A:nm(m.a),hs:m.hs,as:m.as,R:label};
+  const title=dr?fill(pick(["{H} and {A} can't be split in a {hs}–{as} draw","Honours even: {H} and {A} draw {hs}–{as}"],k),o)
+   :mg>=30?fill(pick(["{W} run riot against {L}, winning {ws}–{ls}","{W} demolish {L} {ws}–{ls}","No contest: {W} thump {L} {ws}–{ls}"],k),o)
+   :mg>=13?fill(pick(["{W} too strong for {L} in a {ws}–{ls} win","{W} power past {L} {ws}–{ls}","{W} pull away from {L} to win {ws}–{ls}"],k),o)
+   :mg<=6?fill(pick(["{W} edge {L} {ws}–{ls} in a thriller","{W} hold on to beat {L} {ws}–{ls}","Nail-biter: {W} survive {L} {ws}–{ls}"],k),o)
+   :fill(pick(["{W} beat {L} {ws}–{ls}","{W} get the job done against {L}, {ws}–{ls}","{W} account for {L} {ws}–{ls}"],k),o);
+  const st=streak(W),p=pos(W),pl=pos(L);
+  let body=dr?`${full(m.h)} and ${full(m.a)} finished locked at ${m.hs}–${m.as} in ${label}${m.venue?` at ${m.venue}`:""}. Both sides take a point.`
+   :`${full(W)} beat ${full(L)} ${ws}–${ls} in ${label}${m.venue?` at ${m.venue}`:""}. The ${mg}-point margin ${mg>=30?"was one of the most one-sided results of "+SN:mg<=6?"came down to the final minutes":"told the story of a clear win"}.`;
+  if(!dr&&!label.includes("Final")){body+=`\n\nThe ${nm(W)} ${p<=6?`sit ${ord(p)} on the ladder, inside the top 6`:`are ${ord(p)} on the ladder and chasing a top-6 spot`}`;body+=st.t==="W"&&st.n>=2?`, with ${st.n} wins in a row.`:".";body+=` The ${nm(L)} are ${ord(pl)}.`}
+  return{tag:label.includes("Final")?"Finals":"Match Report",team:W,title,ago:when(m.date),img:"",body,auto:1,sort:(m.date||"")+"b"}};
+ // match reports: latest two rounds
+ games.filter(g=>g.ri>=lastR-1).forEach(g=>out.push(report(g,`Round ${g.ri+1}`)));
+ // round wrap for the latest round
+ if(lastR>=0){const rg=games.filter(g=>g.ri===lastR),big=[...rg].sort((a,b)=>Math.abs(b.m.hs-b.m.as)-Math.abs(a.m.hs-a.m.as))[0],hi=[...rg].sort((a,b)=>(b.m.hs+b.m.as)-(a.m.hs+a.m.as))[0];
+  const all=(DATA.draw[lastR].matches||[]).every(done);
+  out.push({tag:"Round Wrap",team:LADf[0].i,title:`Round ${lastR+1} wrap: ${nm(LADf[0].i)} ${LADf[0].p>1?"stay":"go"} top of the ladder`,ago:when(rg[rg.length-1].m.date),img:"",auto:1,sort:(rg[rg.length-1].m.date||"")+"c",
+   body:`${all?"Every game is in":"Results so far"} for Round ${lastR+1}:\n\n${rg.map(({m})=>`${full(m.h)} ${m.hs} – ${m.as} ${full(m.a)}`).join("\n")}\n\nBiggest win: ${nm(big.m.hs>big.m.as?big.m.h:big.m.a)} by ${Math.abs(big.m.hs-big.m.as)}. Highest-scoring game: ${nm(hi.m.h)} v ${nm(hi.m.a)} with ${hi.m.hs+hi.m.as} points.`})}
+ // ladder watch
+ if(games.length&&LADf.length>=7){const six=LADf[5],sev=LADf[6];
+  out.push({tag:"Ladder",team:LADf[0].i,title:pick([`Ladder watch: ${nm(LADf[0].i)} lead the way after Round ${lastR+1}`,`Top-6 race: ${nm(six.i)} hold the last finals spot`],`lad${lastR}`),ago:when(games[games.length-1].m.date),img:"",auto:1,sort:(games[games.length-1].m.date||"")+"a",
+   body:`After Round ${lastR+1}, here's the top 6:\n\n${LADf.slice(0,6).map((r,k)=>`${k+1}. ${full(r.t.name?r.i:r.i)} – ${r.pts} pts (${r.diff>0?"+":""}${r.diff})`).join("\n")}\n\n${nm(sev.i)} sit 7th, ${six.pts-sev.pts>0?`${six.pts-sev.pts} point${six.pts-sev.pts===1?"":"s"} behind`:"level on points with"} the ${nm(six.i)} in 6th.`})}
+ // form streaks
+ DATA.teams.forEach((t,i)=>{const st=streak(i);if(st.n>=3&&st.t==="W")out.push({tag:"Form",team:i,title:pick([`${t.short} make it ${st.n} straight wins`,`Red hot: ${t.short} win ${st.n} in a row`],`fw${i}${st.n}`),ago:"This week",img:"",auto:1,sort:(games.length?games[games.length-1].m.date:"")+"d",body:`The ${t.name} have won their last ${st.n} games and sit ${ord(pos(i))} on the ladder.`});
+  else if(st.n>=3&&st.t==="L")out.push({tag:"Form",team:i,title:`${t.short} looking to end a run of ${st.n} losses`,ago:"This week",img:"",auto:1,sort:(games.length?games[games.length-1].m.date:"")+"d",body:`The ${t.name} have lost their last ${st.n} games and sit ${ord(pos(i))} on the ladder. Their next game is a chance to turn it around.`})});
+ // next round preview
+ const nx=DATA.draw.findIndex(r=>(r.matches||[]).length&&!(r.matches||[]).every(done));
+ if(nx>=0){const ms=(DATA.draw[nx].matches||[]).filter(m=>!done(m)&&team(m.h)&&team(m.a));if(ms.length){const top=[...ms].sort((a,b)=>(pos(a.h)+pos(a.a))-(pos(b.h)+pos(b.a)))[0];
+  out.push({tag:"Match Preview",team:top.h,title:games.length?`Round ${nx+1} preview: ${nm(top.h)} v ${nm(top.a)} headlines the round`:`${SN} kicks off with ${nm(top.h)} v ${nm(top.a)}`,ago:`Coming up · ${when(ms[0].date)}`,img:"",auto:1,sort:"9",
+   body:`${games.length?`Game of the round: ${ord(pos(top.h))} v ${ord(pos(top.a))} on the ladder.`:`Round ${nx+1} is ready to go.`}\n\n${ms.map(m=>`${shortDay(m.date)}, ${m.time||"TBC"}: ${full(m.h)} v ${full(m.a)}${m.venue?` at ${m.venue}`:""}`).join("\n")}`})}}
+ // finals
+ FR.forEach((r,ri)=>(r.matches||[]).forEach((m,mi)=>{if(done(m)&&tTeam(m.h)&&tTeam(m.a)&&m.hs!==m.as){const W=m.hs>m.as?m.h:m.a;
+  if(m.code==="GF"||/grand/i.test(r.name||"")){out.push({tag:"Grand Final",team:W,title:`${nm(W)} are the ${SN} premiers!`,ago:when(m.date),img:"",auto:1,sort:(m.date||"")+"z",body:`The ${full(W)} won the Grand Final ${Math.max(m.hs,m.as)}–${Math.min(m.hs,m.as)} over the ${full(m.h===W?m.a:m.h)} to win ${SN}.`})}
+  else out.push(report({m,ri:N+ri,mi},m.label?m.label.split(" · ")[0]:(r.name||"the finals")))}}));
+ return out.sort((a,b)=>String(b.sort).localeCompare(String(a.sort))).slice(0,14)}
 /* ===== overlays ===== */
 const close=()=>{layer.innerHTML=""};
 function sheet(title,body){layer.innerHTML=`<div class="ov" data-close style="align-items:flex-end;padding:0"></div><div class="sheet" role="dialog" aria-label="${esc(title)}"><header><b>${esc(title)}</b><button data-close aria-label="Close">×</button></header><div class="body">${body}</div></div>`}
 function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;$("app").appendChild(d);setTimeout(()=>d.remove(),2400)}
 function promo(){S.promo=false;const P=DATA.promo;layer.innerHTML=`<div class="ov"><div class="promo" role="dialog" aria-label="Promotion"><button class="x" data-close aria-label="Close">×</button>${media(P.img,team(9),team(1),99)}<h3>${esc(P.title)}</h3><p>${esc(P.text)}</p><button class="cta" style="background:var(--g2);color:#08250f" data-buy>${esc(P.button)}</button><button class="cta" style="background:#444;color:#fff;margin-bottom:16px" data-close>No thanks</button></div></div>`}
 const bigMedia=(img,t,t2,k,extra="")=>`<div class="media" style="aspect-ratio:16/9;margin-top:14px;border-radius:4px">${okImg(img)?`<img src="${esc(img)}" alt="">`:art(t,t2,k)}${extra}</div>`;
-function readArt(i){const n=DATA.news[i];if(!n)return;sheet(n.tag,`${bigMedia(n.img,team(n.team),null,i)}<h2 style="font-size:22px;line-height:1.2;margin:14px 0 4px">${esc(n.title)}</h2><div class="meta">${esc(n.ago)} · ${esc(team(n.team).name)}</div><p>${esc(n.body)}</p>`)}
+function readArt(i){const n=feed()[i];if(!n)return;sheet(n.tag,`${bigMedia(n.img,team(n.team),null,i)}<h2 style="font-size:22px;line-height:1.2;margin:14px 0 4px">${esc(n.title)}</h2><div class="meta">${esc(n.ago)} · ${n.auto?"League 27 newsroom":esc(team(n.team).name)}</div><p>${esc(n.body)}</p>`)}
 function playVid(i){const v=DATA.videos[i];if(!v)return;sheet(v.kind,`${bigMedia(v.img,team(v.home),team(v.away),i+40,vidOver(v))}<h2 style="font-size:20px;margin:14px 0 4px">${esc(team(v.home).name)} v ${esc(team(v.away).name)}</h2><div class="meta">${esc(DATA.season.comp)} / ${esc(DATA.season.year)} / Round ${esc(v.round)} · ${esc(v.ago)}</div><p class="meta">Full video coming soon.</p>`)}
 function seeAll(spec){const[kind,k]=spec.split(":");const arr=(kind==="p"?[...PS]:[...TS]).sort((a,b)=>b.s[k]-a.s[k]);
  sheet(k,arr.map((x,i)=>`<div class="pick"><span style="width:24px;color:var(--mut)">${i+1}</span>${crest(x.t||team(x.p.team))}<span style="flex:1"><b>${esc(x.t?x.t.short:x.p.name)}</b></span><b>${x.s[k].toLocaleString()}</b></div>`).join(""))}
@@ -442,6 +495,7 @@ function field(path,[key,label,type,opts],obj){const id="f_"+path.replace(/\./g,
 function adminBody(){
  if(aSec==="brand"){const B=DATA.brand,P=DATA.promo,Se=DATA.season;
   return`<details open><summary><span>App</span></summary><div class="fs">${field("brand",["name","App name"],B)}${field("brand",["logo","Logo image (shows instead of the name)","img"],B)}${field("brand",["accent","Accent colour","color"],B)}<div class="two">${field("season",["comp","Competition"],Se)}${field("season",["year","Season","num"],Se)}</div>${field("season",["round","Current round","num"],Se)}</div></details>
+  <details open><summary><span>Auto news</span></summary><div class="fs"><label class="chk"><input type="checkbox" data-p="autoNews"${DATA.autoNews!==false?" checked":""}> Write news automatically from results</label><p class="hint" style="margin:0">Match reports, round wraps, ladder watch, form streaks, previews and finals news, all written from the scores you enter. They show first on Home and News; your own stories follow.</p></div></details>
   <details open><summary><span>Pop-up promo</span></summary><div class="fs"><label class="chk"><input type="checkbox" data-p="promo.on"${P.on?" checked":""}> Show when the app opens</label>${field("promo",["title","Title"],P)}${field("promo",["text","Text","area"],P)}${field("promo",["button","Button text"],P)}${field("promo",["img","Image","img"],P)}</div></details>`}
  if(aSec==="draw")return seasonAdmin()+drawAdmin();
  if(aSec==="finals")return seasonAdmin()+finalsAdmin();
