@@ -187,6 +187,12 @@ button{cursor:pointer;border:0;background:none}
 .afoot span{flex:1;font-size:13px;color:var(--mut)}
 .afoot .ab.go{padding:12px 18px}
 .hint{font-size:13px;color:var(--mut);margin:0 2px 12px}
+.pst{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 14px 8px;scrollbar-width:none}
+.pst::-webkit-scrollbar{display:none}
+.pcard{flex:0 0 min(62vw,240px);scroll-snap-align:start;aspect-ratio:4/5;border-radius:8px;overflow:hidden;background:#111;padding:0;box-shadow:0 6px 18px #0003}
+.pcard svg,.pbig svg{display:block;width:100%;height:100%}
+.pbig{aspect-ratio:4/5;margin-top:14px;border-radius:8px;overflow:hidden;background:#111}
+@media(min-width:900px){.pst{padding:0;gap:16px}.pcard{flex-basis:260px}}
 .fwk{padding:4px 14px 10px}
 .fwk h3{font:800 20px "Barlow Condensed";letter-spacing:.5px;text-transform:uppercase;margin:16px 0 10px;text-align:center}
 .fmc{background:var(--card);border-radius:8px;margin-bottom:12px;overflow:hidden}
@@ -340,7 +346,7 @@ const sel=(id,opts,v)=>`<label><select id="${id}">${opts.map(o=>{const[val,txt]=
 const chips=(arr,on,attr)=>`<div class="chips">${arr.map(c=>`<button class="chip${c===on?" on":""}" data-${attr}="${esc(c)}">${esc(c)}</button>`).join("")}</div>`;
 const teamOpts=()=>[["all","All Teams"],...DATA.teams.map((t,i)=>[i,t.short])];
 
-function render(keepScroll){FEEDC=null;try{resolveFinals()}catch(e){}
+function render(keepScroll){FEEDC=null;POSTC=null;try{resolveFinals()}catch(e){}
  document.documentElement.style.setProperty("--g",col(DATA.brand.accent,"#1a8a3c"));
  $("brand").innerHTML=okImg(DATA.brand.logo)?`<img src="${esc(DATA.brand.logo)}" alt="${esc(DATA.brand.name)}">`:`<svg width="22" height="24" viewBox="0 0 22 24"><path d="M2 2h18v9c0 6-4 10-9 12C6 21 2 17 2 11z" fill="var(--g)"/><path d="M6 7l5 4 5-4M6 12l5 4 5-4" stroke="#fff" stroke-width="2.2" fill="none"/></svg>${esc(DATA.brand.name)}`;
  $("nav").innerHTML=NAV.map(([k,l,p])=>`<button class="${S.tab===k?"on":""}" data-nav="${k}"><svg viewBox="0 0 24 24">${p}</svg>${l}</button>`).join("");
@@ -361,6 +367,7 @@ const V={
 featured(){const N=feed(),hero=N.slice(0,3),vids=DATA.videos.slice(0,3),more=N.slice(3,6);
  return(hero.length?`<div class="hero" id="hero">${hero.map((n,i)=>`<button class="slide" data-art="${i}">${media(n.img,team(n.team),null,i)}<h3>${esc(n.title)}</h3><p>${esc(n.ago)}</p></button>`).join("")}</div><div class="dots" id="dots">${hero.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div>`:`<div class="empty">No stories yet. Add some in the editor.</div>`)+
  (vids.length?`<div class="sec"><div class="sh"><h2>Must-watch videos</h2><button class="see" data-goto="watch">See all ›</button></div></div><div class="vg">${vids.map(vidCard).join("")}</div>`:"")+
+ (posters().length?`<div class="sec"><div class="sh"><h2>Posters</h2></div></div><div class="pst">${posters().map((p,i)=>`<button class="pcard" data-poster="${i}" aria-label="${esc(p.title)} poster">${p.svg}</button>`).join("")}</div>`:"")+
  (more.length?`<div class="sec"><div class="sh"><h2>Latest news</h2><button class="see" data-goto="news">See all ›</button></div><div class="card">${more.map((n,i)=>newsRow(n,i+3)).join("")}</div></div>`:"")},
 news(){const F=feed(),TG=[...new Set([...F.map(n=>n.tag),...TAGS])];const list=F.map((n,i)=>[n,i]).filter(([n])=>S.newsTag==="Latest"||n.tag===S.newsTag);
  return chips(["Latest",...TG],S.newsTag,"tag")+`<div class="list">${list.length?list.map(([n,i])=>newsRow(n,i)).join(""):`<div class="empty">No ${esc(S.newsTag)} stories yet.</div>`}</div>`},
@@ -449,6 +456,58 @@ function autoNews(){const out=[],N=DATA.draw.length,FR=(DATA.finals&&DATA.finals
   if(m.code==="GF"||/grand/i.test(r.name||"")){out.push({tag:"Grand Final",team:W,title:`${nm(W)} are the ${SN} premiers!`,ago:when(m.date),img:"",auto:1,sort:(m.date||"")+"z",body:`The ${full(W)} won the Grand Final ${Math.max(m.hs,m.as)}–${Math.min(m.hs,m.as)} over the ${full(m.h===W?m.a:m.h)} to win ${SN}.`})}
   else out.push(report({m,ri:N+ri,mi},m.label?m.label.split(" · ")[0]:(r.name||"the finals")))}}));
  return out.sort((a,b)=>String(b.sort).localeCompare(String(a.sort))).slice(0,14)}
+/* ===== posters: original graphics drawn from the season's data ===== */
+let POSTC=null;
+const PF="'Barlow Condensed',Impact,'Arial Narrow',sans-serif";
+function crestG(t,x,y,sz){if(!t)return`<g transform="translate(${x} ${y})"><path d="M${sz*.12} ${sz*.08}h${sz*.76}v${sz*.38}c0 ${sz*.25}-${sz*.17} ${sz*.4}-${sz*.38} ${sz*.48}c-${sz*.21}-${sz*.08}-${sz*.38}-${sz*.23}-${sz*.38}-${sz*.48}z" fill="#ffffff22" stroke="#ffffff66" stroke-width="${sz*.03}"/><text x="${sz/2}" y="${sz*.6}" text-anchor="middle" font-family="${PF}" font-weight="800" font-size="${sz*.36}" fill="#fff">?</text></g>`;
+ if(okImg(t.img))return`<image href="${esc(t.img)}" x="${x}" y="${y}" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMid meet"/>`;
+ return crest(t).replace(/^<svg[^>]*>/,`<svg x="${x}" y="${y}" width="${sz}" height="${sz}" viewBox="0 0 48 48">`)}
+const fit=(str,maxW,base)=>Math.round(Math.min(base,maxW/(Math.max(1,String(str).length)*.5)));
+const T=(x,y,size,str,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||"middle"}" font-family="${PF}" font-weight="${o.w||800}" font-size="${size}" fill="${o.c||"#fff"}"${o.ls?` letter-spacing="${o.ls}"`:""}${o.op?` opacity="${o.op}"`:""}>${esc(str)}</text>`;
+function frame(c1,c2,key,head,inner,foot){const id="pg"+(uid++),v=Math.abs([...String(key)].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,7))%3;
+ const pat=v===0?[0,1,2,3,4,5,6,7].map(k=>`<path d="M${-300+k*190} 1350 L${100+k*190} 0" stroke="#fff" stroke-opacity=".05" stroke-width="70"/>`).join("")
+  :v===1?Array.from({length:18},(_,k)=>{const a=k*Math.PI/9,b=a+Math.PI/22;return`<path d="M540 640 L${540+1400*Math.cos(a)} ${640+1400*Math.sin(a)} L${540+1400*Math.cos(b)} ${640+1400*Math.sin(b)}Z" fill="#fff" fill-opacity=".045"/>`}).join("")
+  :Array.from({length:14},(_,r)=>Array.from({length:11},(_,c)=>`<circle cx="${c*100+(r%2)*50}" cy="${r*100}" r="${6+((r+c)%3)*3}" fill="#fff" fill-opacity=".06"/>`).join("")).join("");
+ return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" width="1080" height="1350"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${col(c1,"#1a8a3c")}"/><stop offset=".55" stop-color="#0b0f0d"/><stop offset="1" stop-color="${col(c2,"#0b3d1f")}"/></linearGradient></defs><rect width="1080" height="1350" fill="url(#${id})"/>${pat}
+ <rect x="0" y="0" width="1080" height="12" fill="${col(DATA.brand.accent,"#1a8a3c")}"/><g transform="translate(60 52)"><path d="M0 0h44v22c0 15-10 24-22 30C10 46 0 37 0 22z" fill="${col(DATA.brand.accent,"#1a8a3c")}"/><path d="M10 12l12 10 12-10M10 24l12 10 12-10" stroke="#fff" stroke-width="5" fill="none"/></g>${T(122,92,46,DATA.brand.name||"LEAGUE 27",{a:"start",ls:2})}${T(1020,92,34,(DATA.seasons&&DATA.seasons[S.season]&&DATA.seasons[S.season].name)||"",{a:"end",op:.75,w:600,ls:2})}
+ ${head}${inner}<rect x="60" y="1236" width="960" height="4" fill="#fff" opacity=".25"/>${T(540,1300,40,foot||"",{op:.85,w:600,ls:3})}</svg>`}
+function posters(){if(POSTC)return POSTC;const P=[];try{if(DATA.autoPosters===false)return POSTC=P;
+ const nm=i=>((team(i)||{}).short||"TBC").toUpperCase(),Lf=ladder(),pos=i=>Lf.findIndex(r=>r.i===+i)+1,SN=((DATA.seasons&&DATA.seasons[S.season]&&DATA.seasons[S.season].name)||"Season").toUpperCase();
+ const games=[];DATA.draw.forEach((r,ri)=>(r.matches||[]).forEach((m,mi)=>{if(done(m)&&team(m.h)&&team(m.a)&&+m.h!==+m.a)games.push({m,ri,mi})}));
+ const lastR=games.length?Math.max(...games.map(g=>g.ri)):-1;
+ const nx=DATA.draw.findIndex(r=>(r.matches||[]).length&&!(r.matches||[]).every(done));
+ const vs=(m,head,sub,key,foot)=>{const h=team(m.h),a=team(m.a);return frame(h.c1,a.c1,key,T(540,300,fit(head,960,170),head,{ls:4}),
+  `${crestG(h,90,400,380)}${crestG(a,610,400,380)}${T(540,640,120,"V",{c:col(DATA.brand.accent,"#7be33b")})}${T(280,880,fit(nm(m.h),400,86),nm(m.h))}${T(800,880,fit(nm(m.a),400,86),nm(m.a))}${T(540,1010,fit(sub,960,56),sub,{w:700,ls:2})}${m.venue?T(540,1080,fit(m.venue.toUpperCase(),960,40),m.venue.toUpperCase(),{w:600,op:.8,ls:2}):""}`,foot)};
+ // 1 match day
+ if(nx>=0){const ms=(DATA.draw[nx].matches||[]).filter(m=>!done(m)&&team(m.h)&&team(m.a));if(ms.length){const top=[...ms].sort((x,y)=>(pos(x.h)+pos(x.a))-(pos(y.h)+pos(y.a)))[0];
+  P.push({title:"Match Day",svg:vs(top,"MATCH DAY",`ROUND ${nx+1} · ${shortDay(top.date).toUpperCase()} · ${(top.time||"TBC").toUpperCase()}`,"md"+nx,"GAME OF THE ROUND")});
+  // round fixtures
+  const rows=ms.slice(0,6);P.push({title:`Round ${nx+1}`,svg:frame(DATA.teams[rows[0].h].c1,DATA.teams[rows[0].a].c1,"rf"+nx,T(540,290,200,`ROUND ${nx+1}`,{ls:6}),
+   rows.map((m,k)=>{const y=380+k*140;return`<rect x="60" y="${y}" width="960" height="124" rx="14" fill="#000" fill-opacity=".35"/>${crestG(team(m.h),78,y+14,96)}${T(190,y+66,fit(nm(m.h),290,52),nm(m.h),{a:"start"})}${T(540,y+64,40,"V",{c:col(DATA.brand.accent,"#7be33b")})}${T(890,y+66,fit(nm(m.a),290,52),nm(m.a),{a:"end"})}${crestG(team(m.a),906,y+14,96)}${T(540,y+108,28,`${shortDay(m.date)} · ${m.time||"TBC"}`.toUpperCase(),{w:600,op:.8,ls:2})}`}).join(""),"FIXTURES")})}}
+ // 2 full time
+ if(lastR>=0){const rg=games.filter(g=>g.ri===lastR).sort((x,y)=>Math.abs(y.m.hs-y.m.as)-Math.abs(x.m.hs-x.m.as));const m=rg[0].m,W=m.hs>m.as?m.h:m.a,h=team(m.h),a=team(m.a);
+  P.push({title:"Full Time",svg:frame(team(W).c1,"#0b0f0d","ft"+lastR+m.h,T(540,300,170,"FULL TIME",{ls:6}),
+   `${crestG(h,110,380,300)}${crestG(a,670,380,300)}${T(260,750,fit(nm(m.h),360,70),nm(m.h))}${T(820,750,fit(nm(m.a),360,70),nm(m.a))}${T(540,1000,250,`${m.hs}–${m.as}`)}${T(540,1110,50,`${nm(W)} WIN · ROUND ${lastR+1}`,{w:700,c:col(DATA.brand.accent,"#7be33b"),ls:3})}`,`ROUND ${lastR+1} RESULT`)})}
+ // 3 top of the table
+ if(games.length&&Lf.length>=3){P.push({title:"Top of the Table",svg:frame(Lf[0].t.c1,Lf[1].t.c1,"tt"+lastR,`${T(540,250,140,"TOP OF",{ls:6})}${T(540,380,140,"THE TABLE",{ls:6})}`,
+   Lf.slice(0,3).map((r,k)=>{const y=450+k*240;return`<rect x="60" y="${y}" width="960" height="210" rx="18" fill="#000" fill-opacity="${.45-k*.08}"/>${T(120,y+135,110,String(k+1),{c:col(DATA.brand.accent,"#7be33b")})}${crestG(r.t,190,y+25,160)}${T(380,y+125,fit(r.t.short.toUpperCase(),420,84),r.t.short.toUpperCase(),{a:"start"})}${T(980,y+110,84,String(r.pts),{a:"end"})}${T(980,y+165,30,"PTS",{a:"end",op:.75,w:600,ls:3})}`}).join(""),`AFTER ROUND ${lastR+1}`)})}
+ // 4 on fire
+ const form={};games.sort((x,y)=>x.ri-y.ri).forEach(({m})=>{const r=m.hs>m.as?["W","L"]:m.hs<m.as?["L","W"]:["D","D"];(form[m.h]=form[m.h]||[]).push(r[0]);(form[m.a]=form[m.a]||[]).push(r[1])});
+ let hot=-1,hn=0;Object.keys(form).forEach(i=>{const f=form[i];let n=0;for(let k=f.length-1;k>=0&&f[k]==="W";k--)n++;if(n>hn){hn=n;hot=+i}});
+ if(hn>=3){const t=team(hot);P.push({title:"On Fire",svg:frame(t.c1,t.c2,"of"+hot+hn,T(540,300,200,"ON FIRE",{ls:8}),`${crestG(t,290,360,500)}${T(540,1000,fit(t.short.toUpperCase(),960,120),t.short.toUpperCase())}${T(540,1110,64,`${hn} STRAIGHT WINS`,{c:col(DATA.brand.accent,"#7be33b"),w:800,ls:4})}`,`${ord(pos(hot)).toUpperCase()} ON THE LADDER`)})}
+ // 5 finals
+ const FR=(DATA.finals&&DATA.finals.rounds)||[];let gf=null,nf=null;FR.forEach(r=>(r.matches||[]).forEach(m=>{if((m.code==="GF"||/grand/i.test(r.name||""))&&done(m)&&m.hs!==m.as)gf=m;else if(!done(m)&&!nf)nf={m,r}}));
+ if(gf){const W=gf.hs>gf.as?gf.h:gf.a,t=tTeam(W);if(t)P.unshift({title:"Premiers",svg:frame(t.c1,t.c2,"gf"+W,`${T(540,250,90,SN,{ls:8,op:.85})}${T(540,400,190,"PREMIERS",{ls:8,c:"#f2c300"})}`,`${crestG(t,265,450,550)}${T(540,1110,fit(t.short.toUpperCase(),960,120),t.short.toUpperCase())}`,`GRAND FINAL ${Math.max(gf.hs,gf.as)}–${Math.min(gf.hs,gf.as)}`)})}
+ else if(nf){const m=nf.m,h=tTeam(m.h),a=tTeam(m.a),lab=(m.label||nf.r.name||"FINALS").split(" · ")[0].toUpperCase();
+  P.unshift({title:lab,svg:frame(h?h.c1:"#333",a?a.c1:"#333","nf"+lab,T(540,300,fit(lab,960,150),lab,{ls:4}),`${crestG(h,90,400,380)}${crestG(a,610,400,380)}${T(540,640,120,"V",{c:"#f2c300"})}${T(280,880,fit(h?h.short.toUpperCase():srcName(m.hf).toUpperCase(),400,80),h?h.short.toUpperCase():srcName(m.hf).toUpperCase())}${T(800,880,fit(a?a.short.toUpperCase():srcName(m.af).toUpperCase(),400,80),a?a.short.toUpperCase():srcName(m.af).toUpperCase())}${T(540,1010,52,`${shortDay(m.date).toUpperCase()} · ${(m.time||"TBC").toUpperCase()}`,{w:700,ls:2})}`,"FINALS SERIES")})}
+ if(!P.length&&DATA.draw.length){P.push({title:"Season launch",svg:frame(DATA.brand.accent,"#0b3d1f","sl",`${T(540,420,120,SN,{ls:8})}${T(540,600,200,"KICK OFF",{ls:8,c:col(DATA.brand.accent,"#7be33b")})}`,"",`${DATA.teams.length} CLUBS · ${DATA.draw.length} ROUNDS`)})}
+ }catch(e){}return POSTC=P.slice(0,6)}
+async function savePoster(i){const p=posters()[i];if(!p)return;try{let svg=p.svg;const urls=[...new Set([...svg.matchAll(/href="(https:[^"]+)"/g)].map(x=>x[1].replace(/&amp;/g,"&")))];
+ for(const u of urls){const b=await fetch(u).then(r=>r.blob());const d=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)});svg=svg.split(esc(u)).join(d)}
+ const img=new Image();const url=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});
+ const c=document.createElement("canvas");c.width=1080;c.height=1350;c.getContext("2d").drawImage(img,0,0);URL.revokeObjectURL(url);
+ const blob=await new Promise(r=>c.toBlob(r,"image/png"));const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`league27-${p.title.toLowerCase().replace(/[^a-z0-9]+/g,"-")}.png`;document.body.appendChild(a);a.click();a.remove();toast("Poster saved")}
+ catch(e){toast("Couldn't save this poster. Try a screenshot instead")}}
 /* ===== overlays ===== */
 const close=()=>{layer.innerHTML=""};
 function sheet(title,body){layer.innerHTML=`<div class="ov" data-close style="align-items:flex-end;padding:0"></div><div class="sheet" role="dialog" aria-label="${esc(title)}"><header><b>${esc(title)}</b><button data-close aria-label="Close">×</button></header><div class="body">${body}</div></div>`}
@@ -495,7 +554,7 @@ function field(path,[key,label,type,opts],obj){const id="f_"+path.replace(/\./g,
 function adminBody(){
  if(aSec==="brand"){const B=DATA.brand,P=DATA.promo,Se=DATA.season;
   return`<details open><summary><span>App</span></summary><div class="fs">${field("brand",["name","App name"],B)}${field("brand",["logo","Logo image (shows instead of the name)","img"],B)}${field("brand",["accent","Accent colour","color"],B)}<div class="two">${field("season",["comp","Competition"],Se)}${field("season",["year","Season","num"],Se)}</div>${field("season",["round","Current round","num"],Se)}</div></details>
-  <details open><summary><span>Auto news</span></summary><div class="fs"><label class="chk"><input type="checkbox" data-p="autoNews"${DATA.autoNews!==false?" checked":""}> Write news automatically from results</label><p class="hint" style="margin:0">Match reports, round wraps, ladder watch, form streaks, previews and finals news, all written from the scores you enter. They show first on Home and News; your own stories follow.</p></div></details>
+  <details open><summary><span>Auto news</span></summary><div class="fs"><label class="chk"><input type="checkbox" data-p="autoNews"${DATA.autoNews!==false?" checked":""}> Write news automatically from results</label><label class="chk"><input type="checkbox" data-p="autoPosters"${DATA.autoPosters!==false?" checked":""}> Make posters automatically (shown on Home)</label><p class="hint" style="margin:0">Match reports, round wraps, ladder watch, form streaks, previews and finals news, all written from the scores you enter. They show first on Home and News; your own stories follow.</p></div></details>
   <details open><summary><span>Pop-up promo</span></summary><div class="fs"><label class="chk"><input type="checkbox" data-p="promo.on"${P.on?" checked":""}> Show when the app opens</label>${field("promo",["title","Title"],P)}${field("promo",["text","Text","area"],P)}${field("promo",["button","Button text"],P)}${field("promo",["img","Image","img"],P)}</div></details>`}
  if(aSec==="draw")return seasonAdmin()+drawAdmin();
  if(aSec==="finals")return seasonAdmin()+finalsAdmin();
@@ -605,6 +664,8 @@ app.addEventListener("click",e=>{const b=e.target.closest("button,[data-close]")
  if(D.nav){S.tab=D.nav;close();render()}
  else if(D.sub){S.sub[S.tab]=D.sub;render()}
  else if(D.goto){S.tab="home";S.sub.home=D.goto;render()}
+ else if(D.poster){const p=posters()[+D.poster];if(p)sheet(p.title,`<div class="pbig">${p.svg}</div><div class="acts" style="margin-top:12px"><button class="ab go" data-psave="${D.poster}">Save image</button></div>`)}
+ else if(D.psave){savePoster(+D.psave)}
  else if(D.dview){S.dview=D.dview==="Finals"?"finals":"season";render()}
  else if(D.tag){S.newsTag=D.tag;render()}
  else if(D.kind){S.kind=D.kind;render()}
