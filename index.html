@@ -326,9 +326,10 @@ function ladder(){const rows=DATA.teams.map((t,i)=>({t,i,p:0,w:0,d:0,l:0,b:0,pf:
 const S={season:null,dview:"season",tab:"home",sub:{home:"featured",stats:"players"},newsTag:"Latest",kind:"All",round:+DATA.season.round||1,dteam:"all",pCat:"Key Stats",mu:[null,null],muMode:"avg",muCat:"Running",promo:!!DATA.promo.on};
 function applySeason(){if(!Array.isArray(DATA.seasons)||!DATA.seasons.length)DATA.seasons=[{name:"Season 1",draw:Array.isArray(DATA.draw)?DATA.draw:[],finals:DATA.finals&&Array.isArray(DATA.finals.rounds)?DATA.finals:{rounds:[]}}];
  const L=DATA.seasons.length;if(DATA.liveSeason==null||!(+DATA.liveSeason>=0&&+DATA.liveSeason<L))DATA.liveSeason=L-1;
- S.season=Math.min(Math.max(0,S.season==null?+DATA.liveSeason:+S.season),L-1);const z=DATA.seasons[S.season];
+ DATA.seasons.forEach(x=>{if(!Array.isArray(x.teams)||!x.teams.length)x.teams=JSON.parse(JSON.stringify(DATA.teams||[]));if(!Array.isArray(x.players))x.players=JSON.parse(JSON.stringify(DATA.players||[]))});
+ S.season=Math.min(Math.max(0,S.season==null?+DATA.liveSeason:+S.season),L-1);const z=DATA.seasons[S.season];DATA.teams=z.teams;DATA.players=z.players;
  if(!Array.isArray(z.draw))z.draw=[];if(!z.finals||!Array.isArray(z.finals.rounds))z.finals={rounds:[]};DATA.draw=z.draw;DATA.finals=z.finals}
-function syncSeason(){if(Array.isArray(DATA.seasons)&&DATA.seasons[S.season]){DATA.seasons[S.season].draw=DATA.draw;DATA.seasons[S.season].finals=DATA.finals}}
+function syncSeason(){if(Array.isArray(DATA.seasons)&&DATA.seasons[S.season]){const z=DATA.seasons[S.season];z.draw=DATA.draw;z.finals=DATA.finals;z.teams=DATA.teams;z.players=DATA.players}}
 const seasonPick=(id)=>DATA.seasons.length>1?`<div class="sel">${sel(id,DATA.seasons.map((z,i)=>[i,z.name||`Season ${i+1}`]),S.season)}</div>`:"";
 applySeason();
 const SUBS={home:[["featured","Featured"],["news","News"],["watch","Watch"]],stats:[["players","Players"],["teams","Teams"],["matchups","Match Ups"]]};
@@ -423,7 +424,7 @@ async function openAdmin(){if(!sb){toast("Can't reach the League 27 server right
 const SECS={brand:"App & promo",draw:"Draw & results",finals:"Finals",teams:"Teams",players:"Players",news:"News",videos:"Videos",moments:"Moments"};
 const imgThumb=x=>okImg(x.img)?`<img src="${esc(x.img)}" alt="">`:"";
 const LIST={
- teams:{one:"club",noMove:true,add:()=>({name:"New Club",short:"New",code:"NEW",c1:"#444444",c2:"#ffffff",img:""}),note:"Deleting a club also removes its games in every season, plus its players, videos and stories. After adding or removing clubs, go to Draw & results and tap Make a new draw.",title:x=>x.name,thumb:x=>crest(x),fields:[["name","Full name"],["short","Short name"],["code","Code (3 letters)"],["c1","Main colour","color"],["c2","Second colour","color"],["img","Crest / logo image","img"]]},
+ teams:{one:"club",noMove:true,add:()=>({name:"New Club",short:"New",code:"NEW",c1:"#444444",c2:"#ffffff",img:""}),note:"Clubs belong to the season picked above: changing them here doesn't touch other seasons. Deleting a club also removes its games and players this season, plus its videos and stories. After adding or removing clubs, go to Draw & results and tap Make a new draw.",title:x=>x.name,thumb:x=>crest(x),fields:[["name","Full name"],["short","Short name"],["code","Code (3 letters)"],["c1","Main colour","color"],["c2","Second colour","color"],["img","Crest / logo image","img"]]},
  players:{one:"player",title:x=>x.name,thumb:x=>imgThumb(x)||sil,fields:[["name","Name"],["team","Club","team"],["img","Photo","img"]],add:()=>({name:"New Player",team:0,img:""}),note:"Players with a photo show it when they top a stats list."},
  news:{one:"story",title:x=>x.title,thumb:(x,i)=>imgThumb(x)||art(team(x.team),null,i),fields:[["title","Headline"],["tag","Tag","sel",TAGS],["team","Club","team"],["ago","Time label (e.g. 2 hours ago)"],["img","Image","img"],["body","Story text","area"]],add:()=>({tag:"Signings",team:0,title:"New story",ago:"Just now",img:"",body:""}),note:"The first 3 stories are the swipe carousel on Home. The next 3 show under Latest news."},
  videos:{one:"video",title:x=>`${team(x.home).short} v ${team(x.away).short} · ${x.kind}`,thumb:(x,i)=>imgThumb(x)||art(team(x.home),team(x.away),i+40),fields:[["home","Home club","team"],["away","Away club","team"],["kind","Type","sel",KINDS],["dur","Length (e.g. 03:26)"],["round","Round","num"],["ago","Time label"],["img","Thumbnail","img"]],add:()=>({home:0,away:1,kind:"Match Highlights",dur:"03:00",round:1,ago:"Just now",img:""}),note:"The first 3 videos show on Home."},
@@ -444,12 +445,12 @@ function adminBody(){
   <details open><summary><span>Pop-up promo</span></summary><div class="fs"><label class="chk"><input type="checkbox" data-p="promo.on"${P.on?" checked":""}> Show when the app opens</label>${field("promo",["title","Title"],P)}${field("promo",["text","Text","area"],P)}${field("promo",["button","Button text"],P)}${field("promo",["img","Image","img"],P)}</div></details>`}
  if(aSec==="draw")return seasonAdmin()+drawAdmin();
  if(aSec==="finals")return seasonAdmin()+finalsAdmin();
- const L=LIST[aSec],arr=DATA[aSec];
- return(L.note?`<p class="hint">${L.note}</p>`:"")+(L.add?`<div class="acts" style="margin-bottom:12px"><button class="ab go" data-add>+ Add ${L.one}</button></div>`:"")+
+ const L=LIST[aSec],arr=DATA[aSec];const sbox=(aSec==="teams"||aSec==="players")?seasonAdmin():"";
+ return sbox+(L.note?`<p class="hint">${L.note}</p>`:"")+(L.add?`<div class="acts" style="margin-bottom:12px"><button class="ab go" data-add>+ Add ${L.one}</button></div>`:"")+
  (arr.length?arr.map((x,i)=>`<details data-key="${aSec}.${i}"${openKey===aSec+"."+i?" open":""}><summary><span class="th">${L.thumb(x,i)}</span><span>${esc(L.title(x))}</span></summary><div class="fs">${L.fields.map(f=>field(aSec+"."+i,f,x)).join("")}<div class="acts">${i>0&&!L.noMove?`<button class="ab" data-mv="${i}:-1">Move up</button>`:""}${i<arr.length-1&&!L.noMove?`<button class="ab" data-mv="${i}:1">Move down</button>`:""}${L.add?`<button class="ab danger" data-del="${i}">Delete</button>`:""}</div></div></details>`).join(""):`<div class="empty">Nothing here yet.</div>`)}
 function removeTeam(i){if(DATA.teams.length<=2){toast("You need at least 2 clubs");return false}
  const re=x=>+x>i?+x-1:+x;DATA.teams.splice(i,1);
- syncSeason();(DATA.seasons||[{draw:DATA.draw,finals:DATA.finals}]).forEach(z=>{(z.draw||[]).forEach(r=>{r.matches=(r.matches||[]).filter(m=>+m.h!==i&&+m.a!==i);r.matches.forEach(m=>{m.h=re(m.h);m.a=re(m.a)})});((z.finals&&z.finals.rounds)||[]).forEach(r=>(r.matches||[]).forEach(m=>{m.h=+m.h===i?-1:re(m.h);m.a=+m.a===i?-1:re(m.a)}))});
+ [{draw:DATA.draw,finals:DATA.finals}].forEach(z=>{(z.draw||[]).forEach(r=>{r.matches=(r.matches||[]).filter(m=>+m.h!==i&&+m.a!==i);r.matches.forEach(m=>{m.h=re(m.h);m.a=re(m.a)})});((z.finals&&z.finals.rounds)||[]).forEach(r=>(r.matches||[]).forEach(m=>{m.h=+m.h===i?-1:re(m.h);m.a=+m.a===i?-1:re(m.a)}))});
  DATA.players=DATA.players.filter(p=>+p.team!==i);DATA.players.forEach(p=>p.team=re(p.team));
  DATA.news=DATA.news.filter(n=>+n.team!==i);DATA.news.forEach(n=>n.team=re(n.team));
  DATA.videos=DATA.videos.filter(v=>+v.home!==i&&+v.away!==i);DATA.videos.forEach(v=>{v.home=re(v.home);v.away=re(v.away)});
@@ -498,7 +499,7 @@ async function prepImage(file){if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type
  const{error}=await sb.storage.from("images").upload(name,blob,{contentType:type,cacheControl:"31536000"});if(error)throw new Error(/row-level|Unauthorized/i.test(error.message)?"Only the admin can upload images":"Upload failed: "+error.message);
  return sb.storage.from("images").getPublicUrl(name).data.publicUrl}
 async function save(){const btn=document.querySelector("[data-save]");btn.disabled=true;btn.textContent="Saving…";
- try{const{data,error}=await sb.from("site").update({data:(()=>{syncSeason();const o={...DATA};delete o.draw;delete o.finals;return o})(),updated_at:new Date().toISOString()}).eq("id",1).select("id");
+ try{const{data,error}=await sb.from("site").update({data:(()=>{syncSeason();const o={...DATA};delete o.draw;delete o.finals;delete o.teams;delete o.players;return o})(),updated_at:new Date().toISOString()}).eq("id",1).select("id");
   if(error)throw error;if(!data||!data.length)throw new Error("not_admin");dirty=false;$("astat").textContent="Saved";toast("Saved. League 27 is updated for everyone")}
  catch(e){toast(String(e&&e.message).includes("not_admin")?"Only the admin account can save":"Couldn't save. Check your connection and try again")}
  finally{btn.disabled=false;btn.textContent="Save"}}
@@ -513,7 +514,7 @@ app.addEventListener("click",e=>{const b=e.target.closest("button,[data-close]")
  if(D.logout!==undefined){sb.auth.signOut().then(()=>{isAdmin=false;user=null;adminOpen=false;$("adm").remove();render(true);toast("Logged out")});return}
  if(D.mkdraw!==undefined){if(!D.sure){b.dataset.sure=1;b.textContent="Tap again: replaces the whole draw and clears all scores";return}const n=Math.max(1,Math.min(60,+($("ndRounds").value)||1));const st=pDate($("ndStart").value)||new Date();DATA.draw=makeDraw(n,st);syncSeason();aRound=0;openKey=null;S.round=1;refreshBody();mark();toast(`New ${n}-round draw made. Tap Save to keep it`);return}
  if(D.snew!==undefined){const Z=DATA.seasons,prev=Z[S.season];let st=null;(prev.draw||[]).some(r=>(r.matches||[]).some(m=>{st=pDate(m.date);return!!st}));if(st)st.setDate(st.getDate()+364);else st=new Date();
-  const nT=DATA.teams.length,rounds=2*(nT-1+(nT%2));Z.push({name:`Season ${Z.length+1}`,draw:makeDraw(rounds,st),finals:{rounds:[]}});S.season=Z.length-1;DATA.liveSeason=S.season;applySeason();S.round=1;aRound=0;openKey=null;refreshBody();mark();toast(`${Z[S.season].name} made with a ${rounds}-round draw`);return}
+  const nT=DATA.teams.length,rounds=2*(nT-1+(nT%2));syncSeason();Z.push({name:`Season ${Z.length+1}`,draw:makeDraw(rounds,st),finals:{rounds:[]},teams:JSON.parse(JSON.stringify(DATA.teams)),players:JSON.parse(JSON.stringify(DATA.players))});S.season=Z.length-1;DATA.liveSeason=S.season;applySeason();S.round=1;aRound=0;openKey=null;refreshBody();mark();toast(`${Z[S.season].name} made with a ${rounds}-round draw`);return}
  if(D.sdel!==undefined){const Z=DATA.seasons;if(Z.length<=1)return;if(!D.sure){b.dataset.sure=1;b.textContent=`Tap again: deletes ${Z[S.season].name||"this season"}, its draw and results`;return}
   Z.splice(S.season,1);if(+DATA.liveSeason>=Z.length||+DATA.liveSeason===S.season)DATA.liveSeason=Z.length-1;else if(+DATA.liveSeason>S.season)DATA.liveSeason=+DATA.liveSeason-1;S.season=Math.min(S.season,Z.length-1);applySeason();S.round=1;aRound=0;openKey=null;refreshBody();mark();return}
  if(D.fpreset!==undefined){if(DATA.finals.rounds.length&&!D.sure){b.dataset.sure=1;b.textContent="Tap again: replaces all finals";return}DATA.finals.rounds=makeFinals();S.dview="finals";openKey=null;refreshBody();mark();toast("Finals made from the current ladder");return}
