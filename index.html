@@ -187,6 +187,20 @@ button{cursor:pointer;border:0;background:none}
 .afoot span{flex:1;font-size:13px;color:var(--mut)}
 .afoot .ab.go{padding:12px 18px}
 .hint{font-size:13px;color:var(--mut);margin:0 2px 12px}
+.fwk{padding:4px 14px 10px}
+.fwk h3{font:800 20px "Barlow Condensed";letter-spacing:.5px;text-transform:uppercase;margin:16px 0 10px;text-align:center}
+.fmc{background:var(--card);border-radius:8px;margin-bottom:12px;overflow:hidden}
+.fmc .fl{font-size:12px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--mut);padding:10px 12px 0}
+.fmc .ft{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:10px;padding:8px 12px}
+.fmc .ft+.ft{border-top:1px solid var(--line)}
+.fmc .ft .crest{width:36px;height:36px;margin:0}
+.fmc .ft b{font-weight:600}.fmc .ft.win b,.fmc .ft.win .sc{font-weight:800}.fmc .ft.lose{opacity:.6}
+.fmc .sc{font:800 22px "Barlow Condensed";min-width:28px;text-align:right}
+.fmc .fm{font-size:13px;color:var(--mut);padding:0 12px 10px}
+.tbc{width:36px;height:36px;border-radius:8px;background:var(--chip);display:grid;place-items:center;font-weight:800;color:var(--mut)}
+.gf h3{color:var(--g)}
+.gf .fmc{box-shadow:0 0 0 2px var(--g)}
+@media(min-width:900px){.fwrap{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:20px;padding:10px 24px;align-items:center}.fwk{padding:0}}
 .rbar{display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:8px;padding:6px}
 .rbar b{font-size:16px}
 .dbar{display:flex;justify-content:flex-end;padding:10px 14px 0}
@@ -298,6 +312,7 @@ function genDraw(){const out=[],cur=+DATA.season.round||1;for(let r=1;r<=27;r++)
   ms.push({h,a,date:iso(d),time:tm,venue:VEN[h%VEN.length],hs:"",as:""})}
  out.push({matches:ms})}return out}
 if(!Array.isArray(DATA.draw)||!DATA.draw.length)DATA.draw=genDraw();
+if(!DATA.finals||!Array.isArray(DATA.finals.rounds))DATA.finals={rounds:[]};
 if(!DATA.ladderReset){DATA.draw.forEach(r=>(r.matches||[]).forEach(m=>{m.hs="";m.as=""}));DATA.ladderReset=true}
 function ladder(){const rows=DATA.teams.map((t,i)=>({t,i,p:0,w:0,d:0,l:0,b:0,pf:0,pa:0}));
  DATA.draw.forEach(r=>{const ms=r.matches||[];if(!ms.length)return;const inR=new Set();let all=true;
@@ -308,7 +323,7 @@ function ladder(){const rows=DATA.teams.map((t,i)=>({t,i,p:0,w:0,d:0,l:0,b:0,pf:
  return rows.sort((a,b)=>b.pts-a.pts||b.diff-a.diff||b.pf-a.pf||String(a.t.name).localeCompare(b.t.name))}
 
 /* ===== shell ===== */
-const S={tab:"home",sub:{home:"featured",stats:"players"},newsTag:"Latest",kind:"All",round:+DATA.season.round||1,dteam:"all",pCat:"Key Stats",mu:[null,null],muMode:"avg",muCat:"Running",promo:!!DATA.promo.on};
+const S={dview:"season",tab:"home",sub:{home:"featured",stats:"players"},newsTag:"Latest",kind:"All",round:+DATA.season.round||1,dteam:"all",pCat:"Key Stats",mu:[null,null],muMode:"avg",muCat:"Running",promo:!!DATA.promo.on};
 const SUBS={home:[["featured","Featured"],["news","News"],["watch","Watch"]],stats:[["players","Players"],["teams","Teams"],["matchups","Match Ups"]]};
 const NAV=[["home","Home",'<path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z"/>'],["moments","Moments",'<path d="M6 8h12l-1 12H7zM9 8V6a3 3 0 0 1 6 0v2"/>'],["draw","Draw",'<path d="M4 8l8 5 8-5M4 13l8 5 8-5"/>'],["ladder","Ladder",'<path d="M5 6h14M5 12h14M5 18h14"/>'],["stats","Stats",'<path d="M6 20v-6M12 20V8M18 20V4"/>']];
 $("app").innerHTML=`<header class="top"><button class="ic" id="adminBtn" aria-label="Edit app"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></button><div class="brand" id="brand"></div><button class="ic" id="acctBtn" aria-label="Account"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18c1.5-2 3.4-3 5.5-3s4 1 5.5 3"/></svg></button><button class="ic" id="moreBtn" aria-label="More"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="19" r="1" fill="currentColor"/></svg></button></header><nav class="tabs" id="subtabs"></nav><main class="main" id="main"></main><nav class="nav" id="nav"></nav><div id="layer"></div>`;
@@ -345,7 +360,11 @@ watch(){const list=DATA.videos.map((v,i)=>[v,i]).filter(([v])=>S.kind==="All"||v
  return chips(["All",...KINDS],S.kind,"kind")+`<div class="list">${list.length?list.map(([v,i])=>vidRow(v,i)).join(""):`<div class="empty">No videos here yet.</div>`}</div>`},
 moments(){const M=DATA.moments;if(!M.length)return`<div class="empty">No moments yet. Add some in the editor.</div>`;
  return`<div class="mom"><div class="feed">${M.map((m,i)=>`<div class="mslide">${media(m.img,team(m.team),team(m.opp),i+80)}<span class="mcount">${i+1} / ${M.length}</span><div class="mcap">${esc(m.player)} try v ${esc(team(m.opp).short)}, Round ${esc(m.round)}</div><button class="mlike" data-like aria-label="Like"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg><span>${+m.likes||0}</span></button><button class="mcta" data-goto="watch">Watch full highlights</button></div>`).join("")}</div></div>`},
-draw(){const N=DATA.draw.length;if(!N)return`<div class="empty">No draw yet. Add rounds in the editor.</div>`;S.round=Math.min(Math.max(1,S.round),N);
+draw(){const FR=DATA.finals.rounds,hasF=FR.length>0;if(!hasF)S.dview="season";
+ const tabs=hasF?chips(["Season","Finals"],S.dview==="finals"?"Finals":"Season","dview"):"";
+ if(S.dview==="finals")return tabs+finalsView();
+ return tabs+V.seasonDraw()},
+seasonDraw(){const N=DATA.draw.length;if(!N)return`<div class="empty">No draw yet. Add rounds in the editor.</div>`;S.round=Math.min(Math.max(1,S.round),N);
  const ms=(DATA.draw[S.round-1].matches||[]).map((m,i)=>({m,i})).filter(({m})=>S.dteam==="all"||m.h==S.dteam||m.a==S.dteam).sort((x,y)=>(x.m.date||"9").localeCompare(y.m.date||"9"));let last=null;
  const inR=new Set(DATA.draw[S.round-1].matches.flatMap(m=>[+m.h,+m.a])),byes=DATA.teams.map((t,i)=>i).filter(i=>!inR.has(i));
  return`<div class="sel">${sel("dteam",teamOpts(),S.dteam)}<div class="rnd"><button data-rnd="-1" aria-label="Previous round">‹</button><span>Round ${S.round}</span><button data-rnd="1" aria-label="Next round">›</button></div></div><div class="dbar"><button class="ab" data-scores="${S.round-1}">Enter scores for Round ${S.round}</button></div>`+
@@ -365,6 +384,11 @@ matchups(){const get=m=>m?(m[0]==="t"?TS[m[1]]:PS[m[1]]):null;const a=get(S.mu[0
  return`<div class="sr"><div class="l"><span>${va.toLocaleString()}</span><span>${k}</span><span>${vb.toLocaleString()}</span></div><div class="bars"><div><i style="width:${va/m*100}%;background:${a?col(tm(a).c1,"#888"):"transparent"}"></i></div><div><i style="width:${vb/m*100}%;background:${b?col(tm(b).c1,"#888"):"transparent"}"></i></div></div></div>`}).join("")}`}
 };
 
+const tTeam=i=>{const n=+i;return Number.isInteger(n)&&n>=0&&DATA.teams[n]?DATA.teams[n]:null};
+function finalsView(){const FR=DATA.finals.rounds;
+ const side=(i,sc,res)=>{const t=tTeam(i);return`<div class="ft ${res}">${t?crest(t):`<span class="tbc">?</span>`}<b>${t?esc(t.short):"TBC"}</b><span class="sc">${sc===""||sc==null?"":esc(sc)}</span></div>`};
+ return`${isAdmin?`<div class="dbar"><button class="ab" data-fedit>Edit finals</button></div>`:""}<div class="fwrap">${FR.map((r,ri)=>`<div class="fwk${ri===FR.length-1&&/grand/i.test(r.name||"")?" gf":""}"><h3>${esc(r.name||`Finals Week ${ri+1}`)}</h3>${(r.matches||[]).length?(r.matches||[]).map(m=>{const fin=done(m),hw=fin&&m.hs>m.as,aw=fin&&m.as>m.hs;
+  return`<div class="fmc">${m.label?`<div class="fl">${esc(m.label)}</div>`:""}${side(m.h,fin?m.hs:"",hw?"win":aw?"lose":"")}${side(m.a,fin?m.as:"",aw?"win":hw?"lose":"")}<div class="fm">${fin?"Full time":`${shortDay(m.date)} · ${esc(m.time||"TBC")}`}${m.venue?` · ${esc(m.venue)}`:""}</div></div>`}).join(""):`<div class="empty">Games to be confirmed</div>`}</div>`).join("")}</div>`}
 /* ===== overlays ===== */
 const close=()=>{layer.innerHTML=""};
 function sheet(title,body){layer.innerHTML=`<div class="ov" data-close style="align-items:flex-end;padding:0"></div><div class="sheet" role="dialog" aria-label="${esc(title)}"><header><b>${esc(title)}</b><button data-close aria-label="Close">×</button></header><div class="body">${body}</div></div>`}
@@ -390,7 +414,7 @@ function login(){sheet("Admin login",`<form id="lform" style="display:grid;gap:1
  $("lform").addEventListener("submit",async e=>{e.preventDefault();msg("Logging in…");const{error}=await sb.auth.signInWithPassword({email:$("lemail").value.trim(),password:$("lpass").value});if(error){msg(error.message);return}await checkUser();if(!isAdmin){msg("Logged in, but this account isn't the League 27 admin.");return}close();admin()});
  $("lsignup").addEventListener("click",async()=>{const email=$("lemail").value.trim(),password=$("lpass").value;if(!email||password.length<6){msg("Type your email and a password (6+ characters) first.");return}msg("Creating account…");const{error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});msg(error?error.message:"Check your email and tap the confirm link, then come back and log in.")})}
 async function openAdmin(){if(!sb){toast("Can't reach the League 27 server right now");return}await checkUser();if(isAdmin)admin();else login()}
-const SECS={brand:"App & promo",draw:"Draw & results",teams:"Teams",players:"Players",news:"News",videos:"Videos",moments:"Moments"};
+const SECS={brand:"App & promo",draw:"Draw & results",finals:"Finals",teams:"Teams",players:"Players",news:"News",videos:"Videos",moments:"Moments"};
 const imgThumb=x=>okImg(x.img)?`<img src="${esc(x.img)}" alt="">`:"";
 const LIST={
  teams:{one:"club",noMove:true,add:()=>({name:"New Club",short:"New",code:"NEW",c1:"#444444",c2:"#ffffff",img:""}),note:"Deleting a club also removes its games, players, videos and stories. After adding or removing clubs, go to Draw & results and tap Make a new draw.",title:x=>x.name,thumb:x=>crest(x),fields:[["name","Full name"],["short","Short name"],["code","Code (3 letters)"],["c1","Main colour","color"],["c2","Second colour","color"],["img","Crest / logo image","img"]]},
@@ -413,6 +437,7 @@ function adminBody(){
   return`<details open><summary><span>App</span></summary><div class="fs">${field("brand",["name","App name"],B)}${field("brand",["logo","Logo image (shows instead of the name)","img"],B)}${field("brand",["accent","Accent colour","color"],B)}<div class="two">${field("season",["comp","Competition"],Se)}${field("season",["year","Season","num"],Se)}</div>${field("season",["round","Current round","num"],Se)}</div></details>
   <details open><summary><span>Pop-up promo</span></summary><div class="fs"><label class="chk"><input type="checkbox" data-p="promo.on"${P.on?" checked":""}> Show when the app opens</label>${field("promo",["title","Title"],P)}${field("promo",["text","Text","area"],P)}${field("promo",["button","Button text"],P)}${field("promo",["img","Image","img"],P)}</div></details>`}
  if(aSec==="draw")return drawAdmin();
+ if(aSec==="finals")return finalsAdmin();
  const L=LIST[aSec],arr=DATA[aSec];
  return(L.note?`<p class="hint">${L.note}</p>`:"")+(L.add?`<div class="acts" style="margin-bottom:12px"><button class="ab go" data-add>+ Add ${L.one}</button></div>`:"")+
  (arr.length?arr.map((x,i)=>`<details data-key="${aSec}.${i}"${openKey===aSec+"."+i?" open":""}><summary><span class="th">${L.thumb(x,i)}</span><span>${esc(L.title(x))}</span></summary><div class="fs">${L.fields.map(f=>field(aSec+"."+i,f,x)).join("")}<div class="acts">${i>0&&!L.noMove?`<button class="ab" data-mv="${i}:-1">Move up</button>`:""}${i<arr.length-1&&!L.noMove?`<button class="ab" data-mv="${i}:1">Move down</button>`:""}${L.add?`<button class="ab danger" data-del="${i}">Delete</button>`:""}</div></div></details>`).join(""):`<div class="empty">Nothing here yet.</div>`)}
@@ -437,6 +462,21 @@ function drawAdmin(){const N=DATA.draw.length;aRound=Math.min(Math.max(0,aRound)
  const head=maker+`<p class="hint">Type both scores and the game becomes a result: the Draw shows it as full time and the ladder updates. Leave scores blank for games not played yet. A club without a game in a round gets a bye once every game in that round has a score.</p><div class="rbar"><button class="ab" data-rnav="-1" aria-label="Previous round">‹</button><b>${N?`Round ${aRound+1} of ${N}`:"No rounds"}</b><button class="ab" data-rnav="1" aria-label="Next round">›</button></div><div class="acts" style="margin:10px 0 12px"><button class="ab go" data-madd>+ Add game</button><button class="ab" data-radd>+ Add round</button>${N?`<button class="ab danger" data-rdel>Delete Round ${aRound+1}</button>`:""}</div><div class="rbar" style="gap:8px;padding:8px 10px;margin-bottom:12px"><label class="f" style="flex:1;flex-direction:row;display:flex;align-items:center;gap:10px;color:var(--ink)">Total rounds<input id="totRounds" type="number" inputmode="numeric" min="0" max="60" value="${N}" style="width:80px"></label><button class="ab" data-setrounds>Set</button></div>`;
  if(!N)return head;const ms=DATA.draw[aRound].matches;const base=`draw.${aRound}.matches`;
  return head+(ms.length?ms.map((m,i)=>`<details data-key="draw.${aRound}.${i}"${openKey===`draw.${aRound}.${i}`?" open":""}><summary><span class="th">${crest(team(m.h))}</span><span>${esc(mTitle(m))}<small class="meta" style="display:block;font-weight:400">${shortDay(m.date)} · ${esc(m.time||"")}</small></span></summary><div class="fs"><div class="two">${field(base+"."+i,["h","Home","team"],m)}${field(base+"."+i,["a","Away","team"],m)}</div><div class="two">${field(base+"."+i,["hs","Home score","score"],m)}${field(base+"."+i,["as","Away score","score"],m)}</div><div class="two">${field(base+"."+i,["date","Date","date"],m)}${field(base+"."+i,["time","Kick-off (e.g. 7:35 pm)"],m)}</div>${field(base+"."+i,["venue","Venue"],m)}<div class="acts">${done(m)?`<button class="ab" data-sclr="${i}">Clear scores</button>`:""}<button class="ab danger" data-mdel="${i}">Delete game</button></div></div></details>`).join(""):`<div class="empty">No games in this round yet.</div>`)}
+function finalsAdmin(){const FR=DATA.finals.rounds,nT=DATA.teams.length,top=Math.min(6,nT);
+ const tsel=(p,v,label)=>{const id="f_"+p.replace(/\./g,"_");return`<label class="f" for="${id}">${label}<select id="${id}" data-p="${p}" data-tt><option value="-1"${tTeam(v)?"":" selected"}>TBC</option>${DATA.teams.map((t,i)=>`<option value="${i}"${+v===i&&tTeam(v)?" selected":""}>${esc(t.name)}</option>`).join("")}</select></label>`};
+ const head=`<p class="hint">Finals don't change the ladder. Leave a team as TBC until you know who's in, then pick them once the earlier final is played.</p><div class="acts" style="margin-bottom:12px"><button class="ab go" data-fpreset>${FR.length?"Rebuild":"Make"} top-${top} finals from the ladder</button><button class="ab" data-fwadd>+ Add finals week</button>${FR.length?`<button class="ab danger" data-fclear>Remove all finals</button>`:""}</div>`;
+ if(!FR.length)return head+`<div class="empty">No finals yet. Make a top-${top} bracket from the ladder, or add weeks yourself.</div>`;
+ return head+FR.map((r,ri)=>`<div class="card" style="padding:10px 12px;margin-bottom:14px"><div class="fs" style="padding:0"><label class="f" for="fw_${ri}">Week name<input id="fw_${ri}" type="text" data-p="finals.rounds.${ri}.name" value="${esc(r.name||"")}"></label><div class="acts"><button class="ab go" data-fmadd="${ri}">+ Add game</button><button class="ab danger" data-fwdel="${ri}">Delete week</button></div>
+ ${(r.matches||[]).map((m,i)=>{const base=`finals.rounds.${ri}.matches.${i}`;return`<details data-key="finals.${ri}.${i}"${openKey===`finals.${ri}.${i}`?" open":""}><summary><span class="th">${tTeam(m.h)?crest(tTeam(m.h)):`<span class="tbc">?</span>`}</span><span>${esc(fTitle(m))}</span></summary><div class="fs">${field(base,["label","Game name (e.g. Elimination Final 1)"],m)}<div class="two">${tsel(base+".h",m.h,"Home")}${tsel(base+".a",m.a,"Away")}</div><div class="two">${field(base,["hs","Home score","score"],m)}${field(base,["as","Away score","score"],m)}</div><div class="two">${field(base,["date","Date","date"],m)}${field(base,["time","Kick-off"],m)}</div>${field(base,["venue","Venue"],m)}<div class="acts">${done(m)?`<button class="ab" data-fsclr="${ri}:${i}">Clear scores</button>`:""}<button class="ab danger" data-fmdel="${ri}:${i}">Delete game</button></div></div></details>`}).join("")}</div></div>`).join("")}
+const fTitle=m=>{const h=tTeam(m.h),a=tTeam(m.a);return`${h?h.short:"TBC"} ${done(m)?m.hs+" – "+m.as:"v"} ${a?a.short:"TBC"}`};
+function finalsStart(){let last=null;DATA.draw.forEach(r=>(r.matches||[]).forEach(m=>{const d=pDate(m.date);if(d&&(!last||d>last))last=d}));const d=last?new Date(last):new Date();d.setDate(d.getDate()+5);return d}
+function makeFinals(){const L=ladder().map(r=>r.i),n=Math.min(6,L.length),st=finalsStart(),day=k=>{const d=new Date(st);d.setDate(d.getDate()+k);return iso(d)};
+ const g=(label,h,a,k,time)=>({label,h:h??-1,a:a??-1,date:day(k),time,venue:VEN[(h??0)%VEN.length],hs:"",as:""});
+ if(n>=6)return[{name:"Elimination Finals",matches:[g("Elimination Final 1 · 3rd v 6th",L[2],L[5],0,"7:50 pm"),g("Elimination Final 2 · 4th v 5th",L[3],L[4],1,"7:35 pm")]},
+  {name:"Semi Finals",matches:[g("Semi Final 1 · 1st v lowest winner",L[0],-1,7,"7:50 pm"),g("Semi Final 2 · 2nd v highest winner",L[1],-1,8,"7:35 pm")]},
+  {name:"Grand Final",matches:[g("Grand Final",-1,-1,15,"7:30 pm")]}];
+ if(n>=4)return[{name:"Semi Finals",matches:[g("Semi Final 1 · 1st v 4th",L[0],L[3],0,"7:50 pm"),g("Semi Final 2 · 2nd v 3rd",L[1],L[2],1,"7:35 pm")]},{name:"Grand Final",matches:[g("Grand Final",-1,-1,8,"7:30 pm")]}];
+ return[{name:"Grand Final",matches:[g("Grand Final",L[0],L[1],0,"7:30 pm")]}]}
 function admin(){adminOpen=true;close();let el=$("adm");if(!el){el=document.createElement("div");el.id="adm";el.className="adm";$("app").appendChild(el)}
  el.innerHTML=`<header><b>Edit League 27</b><span><button class="ab" data-logout style="margin-right:4px">Log out</button><button class="x" data-aclose aria-label="Close editor">×</button></span></header>${chips(Object.values(SECS),SECS[aSec],"asec")}<div class="abody" id="abody">${adminBody()}</div><div class="afoot"><span id="astat">${dirty?"Unsaved changes":"No changes yet"}</span><button class="ab" data-aclose>Preview</button><button class="ab go" data-save>Save</button></div>`}
 function refreshBody(){const b=$("abody");if(!b)return;const t=b.scrollTop;b.innerHTML=adminBody();b.scrollTop=t}
@@ -464,6 +504,14 @@ app.addEventListener("click",e=>{const b=e.target.closest("button,[data-close]")
  if(D.save!==undefined){save();return}
  if(D.logout!==undefined){sb.auth.signOut().then(()=>{isAdmin=false;user=null;adminOpen=false;$("adm").remove();render(true);toast("Logged out")});return}
  if(D.mkdraw!==undefined){if(!D.sure){b.dataset.sure=1;b.textContent="Tap again: replaces the whole draw and clears all scores";return}const n=Math.max(1,Math.min(60,+($("ndRounds").value)||1));const st=pDate($("ndStart").value)||new Date();DATA.draw=makeDraw(n,st);aRound=0;openKey=null;S.round=1;refreshBody();mark();toast(`New ${n}-round draw made. Tap Save to keep it`);return}
+ if(D.fpreset!==undefined){if(DATA.finals.rounds.length&&!D.sure){b.dataset.sure=1;b.textContent="Tap again: replaces all finals";return}DATA.finals.rounds=makeFinals();S.dview="finals";openKey=null;refreshBody();mark();toast("Finals made from the current ladder");return}
+ if(D.fwadd!==undefined){const FR=DATA.finals.rounds;FR.push({name:FR.length?`Finals Week ${FR.length+1}`:"Finals Week 1",matches:[]});refreshBody();mark();return}
+ if(D.fclear!==undefined){if(!D.sure){b.dataset.sure=1;b.textContent="Tap again to remove all finals";return}DATA.finals.rounds=[];S.dview="season";openKey=null;refreshBody();mark();return}
+ if(D.fwdel){if(!D.sure){b.dataset.sure=1;b.textContent="Tap again to delete this week";return}DATA.finals.rounds.splice(+D.fwdel,1);openKey=null;refreshBody();mark();return}
+ if(D.fmadd){const r=DATA.finals.rounds[+D.fmadd],prev=r.matches[r.matches.length-1];const d=prev?prev.date:iso(finalsStart());r.matches.push({label:"",h:-1,a:-1,date:d,time:"7:50 pm",venue:VEN[0],hs:"",as:""});openKey=`finals.${D.fmadd}.${r.matches.length-1}`;refreshBody();mark();return}
+ if(D.fmdel){if(!D.sure){b.dataset.sure=1;b.textContent="Tap again to delete";return}const[ri,i]=D.fmdel.split(":").map(Number);DATA.finals.rounds[ri].matches.splice(i,1);openKey=null;refreshBody();mark();return}
+ if(D.fsclr){const[ri,i]=D.fsclr.split(":").map(Number),m=DATA.finals.rounds[ri].matches[i];m.hs="";m.as="";refreshBody();mark();return}
+ if(D.fedit!==undefined){aSec="finals";openKey=null;openAdmin();return}
  if(D.rnav){aRound+=+D.rnav;openKey=null;refreshBody();return}
  if(D.radd!==undefined){const prev=DATA.draw[DATA.draw.length-1];const nd=prev&&prev.matches[0]&&pDate(prev.matches[0].date);if(nd)nd.setDate(nd.getDate()+7);DATA.draw.push({matches:[]});aRound=DATA.draw.length-1;DATA.draw[aRound].nextDate=nd?iso(nd):"";openKey=null;refreshBody();mark();return}
  if(D.rdel!==undefined){if(D.sure){DATA.draw.splice(aRound,1);aRound=Math.max(0,Math.min(aRound,DATA.draw.length-1));openKey=null;S.round=Math.min(S.round,DATA.draw.length)||1;refreshBody();mark();toast("Round deleted. Later rounds moved up")}else{b.dataset.sure=1;b.textContent=`Tap again to delete Round ${aRound+1}`}return}
@@ -483,6 +531,7 @@ app.addEventListener("click",e=>{const b=e.target.closest("button,[data-close]")
  if(D.nav){S.tab=D.nav;close();render()}
  else if(D.sub){S.sub[S.tab]=D.sub;render()}
  else if(D.goto){S.tab="home";S.sub.home=D.goto;render()}
+ else if(D.dview){S.dview=D.dview==="Finals"?"finals":"season";render()}
  else if(D.tag){S.newsTag=D.tag;render()}
  else if(D.kind){S.kind=D.kind;render()}
  else if(D.pcat){S.pCat=D.pcat;render()}
@@ -502,8 +551,8 @@ app.addEventListener("click",e=>{const b=e.target.closest("button,[data-close]")
  else if(b.id==="moreBtn"){sheet("More",`<button class="pick" id="adminBtn2">Admin login</button>${["Settings","Notifications","Help & feedback"].map(x=>`<div class="pick">${x}</div>`).join("")}`)}
 });
 app.addEventListener("input",e=>{const t=e.target;if(!t.dataset.p)return;
- let v=t.type==="checkbox"?t.checked:t.value;if(t.dataset.num!==undefined)v=t.tagName==="SELECT"?+v:(v===""?"":+v);setPath(t.dataset.p,v);
- const d=t.closest("details");if(d&&d.dataset.key&&d.dataset.key.startsWith("draw.")){const[,r,i]=d.dataset.key.split(".");const m=DATA.draw[r].matches[i],sp=d.querySelector("summary span:last-child");if(sp)sp.innerHTML=`${esc(mTitle(m))}<small class="meta" style="display:block;font-weight:400">${shortDay(m.date)} · ${esc(m.time||"")}</small>`;const th=d.querySelector(".th");if(th&&t.tagName==="SELECT")th.innerHTML=crest(team(m.h))}else if(d&&d.dataset.key){const[sec,i]=d.dataset.key.split(".");const L=LIST[sec];const sp=d.querySelector("summary span:last-child");if(sp)sp.textContent=L.title(DATA[sec][i]);if(t.type==="color"||t.tagName==="SELECT"||/\.code$/.test(t.dataset.p)){const th=d.querySelector(".th");if(th)th.innerHTML=L.thumb(DATA[sec][i],+i)}}
+ let v=t.type==="checkbox"?t.checked:t.value;if(t.dataset.tt!==undefined)v=+v;else if(t.dataset.num!==undefined)v=t.tagName==="SELECT"?+v:(v===""?"":+v);setPath(t.dataset.p,v);
+ const d=t.closest("details");if(d&&d.dataset.key&&d.dataset.key.startsWith("finals.")){const[,ri,i]=d.dataset.key.split(".");const m=DATA.finals.rounds[ri].matches[i],sp=d.querySelector("summary span:last-child");if(sp)sp.textContent=fTitle(m);const th=d.querySelector(".th");if(th&&t.tagName==="SELECT")th.innerHTML=tTeam(m.h)?crest(tTeam(m.h)):`<span class="tbc">?</span>`}else if(d&&d.dataset.key&&d.dataset.key.startsWith("draw.")){const[,r,i]=d.dataset.key.split(".");const m=DATA.draw[r].matches[i],sp=d.querySelector("summary span:last-child");if(sp)sp.innerHTML=`${esc(mTitle(m))}<small class="meta" style="display:block;font-weight:400">${shortDay(m.date)} · ${esc(m.time||"")}</small>`;const th=d.querySelector(".th");if(th&&t.tagName==="SELECT")th.innerHTML=crest(team(m.h))}else if(d&&d.dataset.key){const[sec,i]=d.dataset.key.split(".");const L=LIST[sec];const sp=d.querySelector("summary span:last-child");if(sp)sp.textContent=L.title(DATA[sec][i]);if(t.type==="color"||t.tagName==="SELECT"||/\.code$/.test(t.dataset.p)){const th=d.querySelector(".th");if(th)th.innerHTML=L.thumb(DATA[sec][i],+i)}}
  mark()});
 app.addEventListener("change",async e=>{const t=e.target;
  if(t.dataset.up){const f=t.files&&t.files[0];if(!f)return;const lab=t.closest("label").querySelector("span");lab.textContent="Uploading…";
