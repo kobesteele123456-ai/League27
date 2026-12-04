@@ -360,16 +360,15 @@ watch(){const list=DATA.videos.map((v,i)=>[v,i]).filter(([v])=>S.kind==="All"||v
  return chips(["All",...KINDS],S.kind,"kind")+`<div class="list">${list.length?list.map(([v,i])=>vidRow(v,i)).join(""):`<div class="empty">No videos here yet.</div>`}</div>`},
 moments(){const M=DATA.moments;if(!M.length)return`<div class="empty">No moments yet. Add some in the editor.</div>`;
  return`<div class="mom"><div class="feed">${M.map((m,i)=>`<div class="mslide">${media(m.img,team(m.team),team(m.opp),i+80)}<span class="mcount">${i+1} / ${M.length}</span><div class="mcap">${esc(m.player)} try v ${esc(team(m.opp).short)}, Round ${esc(m.round)}</div><button class="mlike" data-like aria-label="Like"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg><span>${+m.likes||0}</span></button><button class="mcta" data-goto="watch">Watch full highlights</button></div>`).join("")}</div></div>`},
-draw(){const FR=(DATA.finals&&DATA.finals.rounds)||[],hasF=FR.length>0;if(!hasF)S.dview="season";
- const tabs=hasF?chips(["Season","Finals"],S.dview==="finals"?"Finals":"Season","dview"):"";
- if(S.dview==="finals")return tabs+finalsView();
- return tabs+V.seasonDraw()},
-seasonDraw(){const N=DATA.draw.length;if(!N)return`<div class="empty">No draw yet. Add rounds in the editor.</div>`;S.round=Math.min(Math.max(1,S.round),N);
- const ms=(DATA.draw[S.round-1].matches||[]).map((m,i)=>({m,i})).filter(({m})=>S.dteam==="all"||m.h==S.dteam||m.a==S.dteam).sort((x,y)=>(x.m.date||"9").localeCompare(y.m.date||"9"));let last=null;
- const inR=new Set(DATA.draw[S.round-1].matches.flatMap(m=>[+m.h,+m.a])),byes=DATA.teams.map((t,i)=>i).filter(i=>!inR.has(i));
- return`<div class="sel">${sel("dteam",teamOpts(),S.dteam)}<div class="rnd"><button data-rnd="-1" aria-label="Previous round">‹</button><span>Round ${S.round}</span><button data-rnd="1" aria-label="Next round">›</button></div></div><div class="dbar"><button class="ab" data-scores="${S.round-1}">Enter scores for Round ${S.round}</button></div>`+
- (ms.length?ms.map(({m,i})=>{const h=team(m.h),a=team(m.a),hd=m.date!==last?`<div class="day">${fmtDay(m.date)}</div>`:"";last=m.date;const fin=done(m);seed=S.round*50+i;const ph=ri(35,68);
-  return hd+`<div class="mc"><div class="mrow"><div>${crest(h)}<div>${esc(h.short)}</div></div><div class="ko">${fin?`<span class="score">${m.hs} – ${m.as}</span><small>Full time</small>`:`${esc(m.time||"TBC")}<small>AEST</small>`}</div><div>${crest(a)}<div>${esc(a.short)}</div></div></div>${fin?"":`<div class="pct"><span>${ph}%</span><span>${100-ph}%</span></div><div class="meta" style="text-align:center;font-size:12px">Fan tipping</div>`}<div class="venue">${esc(m.venue||"")}</div><div class="btns"><button data-member="${+m.h}">Buy Membership</button><button data-tstats="${+m.h}:${+m.a}">${fin?"Match Stats":"Team Stats"}</button></div></div>`}).join(""):`<div class="empty">No games${S.dteam==="all"?" in this round yet":" for this club this round"}.</div>`)+
+draw(){const N=DATA.draw.length,FR=(DATA.finals&&DATA.finals.rounds)||[],T=N+FR.length;if(!T)return`<div class="empty">No draw yet. Add rounds in the editor.</div>`;S.round=Math.min(Math.max(1,S.round),T);
+ const isF=S.round>N,fi=S.round-N-1,R=isF?FR[fi]:DATA.draw[S.round-1],label=isF?(R.name||`Finals Week ${fi+1}`):`Round ${S.round}`;
+ const ms=(R.matches||[]).map((m,i)=>({m,i})).filter(({m})=>S.dteam==="all"||m.h==S.dteam||m.a==S.dteam).sort((x,y)=>(x.m.date||"9").localeCompare(y.m.date||"9"));let last=null;
+ const inR=new Set((R.matches||[]).flatMap(m=>[+m.h,+m.a])),byes=isF?[]:DATA.teams.map((t,i)=>i).filter(i=>!inR.has(i));
+ const side=i=>{const t=isF?tTeam(i):team(i);return t?`${crest(t)}<div>${esc(t.short)}</div>`:`<span class="tbc" style="margin:0 auto 4px;width:48px;height:48px">?</span><div>TBC</div>`};
+ return`<div class="sel">${sel("dteam",teamOpts(),S.dteam)}<div class="rnd"><button data-rnd="-1" aria-label="Previous round">‹</button><span>${esc(label)}</span><button data-rnd="1" aria-label="Next round">›</button></div></div>${isAdmin?`<div class="dbar"><button class="ab" ${isF?"data-fedit":`data-scores="${S.round-1}"`}>Enter scores for ${esc(label)}</button></div>`:""}`+
+ (isF?`<div class="day" style="color:var(--g);font-weight:700">Finals</div>`:"")+
+ (ms.length?ms.map(({m,i})=>{const hd=m.date!==last?`<div class="day">${fmtDay(m.date)}</div>`:"";last=m.date;const fin=done(m),known=isF?(tTeam(m.h)&&tTeam(m.a)):true;seed=S.round*50+i;const ph=ri(35,68);
+  return hd+`<div class="mc">${isF&&m.label?`<div class="fl" style="text-align:center;font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--mut);margin-bottom:8px">${esc(m.label)}</div>`:""}<div class="mrow"><div>${side(m.h)}</div><div class="ko">${fin?`<span class="score">${m.hs} – ${m.as}</span><small>Full time</small>`:`${esc(m.time||"TBC")}<small>AEST</small>`}</div><div>${side(m.a)}</div></div>${fin||!known?"":`<div class="pct"><span>${ph}%</span><span>${100-ph}%</span></div><div class="meta" style="text-align:center;font-size:12px">Fan tipping</div>`}<div class="venue">${esc(m.venue||"")}</div>${known?`<div class="btns"><button data-member="${+m.h}">Buy Membership</button><button data-tstats="${+m.h}:${+m.a}">${fin?"Match Stats":"Team Stats"}</button></div>`:""}</div>`}).join(""):`<div class="empty">No games${S.dteam==="all"?(isF?" set for this finals week yet":" in this round yet"):" for this club this round"}.</div>`)+
  (S.dteam==="all"&&byes.length&&ms.length?`<div class="day">Bye: ${byes.map(i=>esc(team(i).short)).join(", ")}</div>`:"")},
 ladder(){const played=LAD.some(r=>r.p);return`<table class="lad"><thead><tr><th class="n">#</th><th>Team</th><th class="n">P</th><th class="n">Pts</th><th class="n">W</th><th class="n">D</th><th class="n">L</th><th class="n">B</th><th class="n">+/-</th></tr></thead><tbody>${LAD.map((r,i)=>`<tr class="${i<4?"top4":i<6?"fin":""}${i===5?" cut":""}"><td class="n">${i+1}</td><td><span class="t">${crest(r.t)}${esc(r.t.code)}</span></td><td class="n">${r.p}</td><td class="n"><b>${r.pts}</b></td><td class="n">${r.w}</td><td class="n">${r.d}</td><td class="n">${r.l}</td><td class="n">${r.b}</td><td class="n">${r.diff>0?"+":""}${r.diff}</td></tr>`).join("")}</tbody></table><p class="meta" style="padding:10px 14px 0;font-size:13px"><span style="display:inline-block;width:10px;height:10px;background:var(--g);border-radius:2px"></span> 1st–4th &nbsp; <span style="display:inline-block;width:10px;height:10px;background:#f2c300;border-radius:2px"></span> 5th–6th &nbsp; Top 6 make the finals. ${played?"Updates automatically from the scores on the Draw.":"No results yet. Enter scores on the Draw and the ladder fills in."}</p>`},
 players(){return chips(Object.keys(CATS),S.pCat,"pcat")+`<div class="sec" style="padding-top:2px">${CATS[S.pCat].map(k=>{const top=[...PS].sort((a,b)=>b.s[k]-a.s[k]).slice(0,3);if(!top.length)return"";const t=top[0],nm=String(t.p.name).split(" ");
@@ -535,7 +534,7 @@ app.addEventListener("click",e=>{const b=e.target.closest("button,[data-close]")
  else if(D.tag){S.newsTag=D.tag;render()}
  else if(D.kind){S.kind=D.kind;render()}
  else if(D.pcat){S.pCat=D.pcat;render()}
- else if(D.rnd){S.round=Math.min(DATA.draw.length,Math.max(1,S.round+ +D.rnd));render()}
+ else if(D.rnd){S.round=Math.min(DATA.draw.length+((DATA.finals&&DATA.finals.rounds)||[]).length,Math.max(1,S.round+ +D.rnd));render()}
  else if(D.mode){S.muMode=D.mode;render(true)}
  else if(D.mu){muPick(+D.mu)}
  else if(D.mup){const[i,m,j]=D.mup.split(":");S.mu[i]=[m,+j];close();render()}
@@ -564,6 +563,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")close();const h=$("h
 window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
 render();
 loadRemote();
+checkUser().then(()=>{if(isAdmin)render(true)}).catch(()=>{});
 if(location.hash==="#admin")openAdmin();
 }
 </script>
