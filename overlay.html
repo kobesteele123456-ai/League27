@@ -152,6 +152,70 @@ body.preview{background:#2d4a33 radial-gradient(ellipse at 50% 30%,#4a7a4f,#1d33
 .wp.go .wt{animation:wt 1.7s ease forwards}
 @keyframes wt{0%,30%{opacity:0;transform:scale(1.15)}45%,58%{opacity:1;transform:none}75%,100%{opacity:0;transform:scale(.95)}}
 
+
+/* ================= corner scorebug (alternative to the bottom bar) ================= */
+.cb{position:absolute;z-index:3;left:56px;top:44px;display:flex;align-items:stretch;height:60px;filter:drop-shadow(0 6px 16px #0007);
+ transform:translateY(-150%);opacity:0;transition:transform .5s cubic-bezier(.2,.9,.25,1.05),opacity .35s}
+.cb.on{transform:none;opacity:1}
+.cb>div{display:flex;align-items:center}
+.cb .lg2{width:64px;justify-content:center;background:var(--acc);font:800 24px/1 "Barlow Condensed";border-radius:10px 0 0 10px}
+.cb .lg2 img{max-width:52px;max-height:46px;object-fit:contain}
+.cb .ct{min-width:150px;padding:0 16px 0 10px;gap:10px;background:var(--c);color:var(--tx);font:700 34px/1 "Barlow Condensed";letter-spacing:1px;text-transform:uppercase;justify-content:center;position:relative;overflow:hidden}
+.cb .ct .cr{width:40px;height:40px}
+.cb .ct .fw{position:absolute;inset:0;display:grid;place-items:center;background:#fff;color:var(--fc);font:800 40px/1 "Barlow Condensed";letter-spacing:6px;transform:translateY(100%);transition:transform .35s cubic-bezier(.2,.9,.3,1)}
+.cb .ct.fl .fw{transform:none}
+.cb .cs{width:62px;justify-content:center;background:rgba(14,48,92,.92);font:700 40px/1 "Barlow Condensed";font-variant-numeric:tabular-nums;position:relative}
+.cb .cs.poss::after{content:"";position:absolute;left:14px;right:14px;bottom:5px;height:4px;background:var(--red)}
+.cb .cs+.cs{border-left:2px solid rgba(150,205,255,.35)}
+.cb .cs.pop{animation:pop2 1s ease}
+@keyframes pop2{0%{background:#ffe34d;color:#111}100%{background:rgba(14,48,92,.92)}}
+.cb .cc{flex-direction:column;justify-content:center;align-items:center;min-width:112px;padding:0 14px;background:linear-gradient(180deg,#3a84ce,#1d5ea8);border-radius:0 10px 10px 0}
+.cb.ext .cc{border-radius:0}
+.cb .cc small{font:700 13px/1 "Barlow Condensed";letter-spacing:1.5px;color:#d9ecff;text-transform:uppercase}
+.cb .cc b{font:700 36px/1 "Barlow Condensed";font-variant-numeric:tabular-nums;margin-top:2px}
+.cb .cc b.word{font-size:24px;letter-spacing:1px;line-height:1.05;text-align:center;margin:0}
+.cb .ck,.cb .cg{padding:0 14px;font:700 32px/1 "Barlow Condensed";text-transform:uppercase;margin-left:4px;border-radius:0 10px 10px 0}
+.cb .ck{background:#1a9be0}.cb .ck small{font-size:20px;margin-left:1px;align-self:flex-end;margin-bottom:14px}
+.cb .ck.six{background:#fff;color:#0a1d33;font-size:28px}
+.cb .cg{background:#2fbf4a;font-size:28px}
+.cb .ck.off,.cb .cg.off{display:none}
+.cb .ck:not(.off)~.cg:not(.off){margin-left:4px}
+.cb.pre .cs{display:none}
+.cb.pre .ct.h::after{content:"V";position:absolute;right:-1px}
+.cmg{position:absolute;left:64px;top:100%;margin-top:6px;height:44px;padding:0 18px;background:rgba(14,48,92,.94);border-left:5px solid var(--cyan);display:flex;align-items:center;gap:12px;
+ font:600 28px/1 "Barlow Condensed";text-transform:uppercase;white-space:nowrap;transform-origin:top;transform:scaleY(0);transition:transform .3s}
+.cmg.on{transform:none}
+.cmg .cr{width:32px;height:32px}.cmg .tag{font-weight:700;padding:3px 8px 1px;border-radius:3px;background:#fff;color:#111}
+.cmg .tag.red{background:var(--red);color:#fff}.cmg .tag.green{background:var(--green);color:#fff}.cmg .pre{font-weight:700}
+.cmg .num{display:inline-flex;gap:10px;font-weight:700}.cmg .num i{font-style:normal;color:#9cc4ea}
+body.corner .lu{bottom:40px}body.corner .su,body.corner .pc,body.corner .cm{bottom:56px}body.corner .pl{bottom:60px}body.corner .tn{padding-bottom:70px}
+
+/* ================= commentary team ================= */
+.cm{position:absolute;left:126px;bottom:120px;display:flex;flex-direction:column;filter:drop-shadow(0 8px 20px #0009);opacity:0;transform:translateY(20px);transition:opacity .4s,transform .45s}
+.cm.on{opacity:1;transform:none}
+.cm .ttl{align-self:flex-start;background:var(--acc);font:700 20px/1 "Barlow Condensed";letter-spacing:2px;text-transform:uppercase;padding:7px 14px 5px}
+.cm .ppl{display:flex;background:linear-gradient(180deg,rgba(28,93,160,.95),rgba(12,38,72,.95));border-bottom:5px solid var(--cyan);padding:18px 10px 14px}
+.cm .p{width:170px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.cm .p+.p{border-left:1px solid #ffffff22}
+.cm .ph{width:104px;height:104px;border-radius:50%;object-fit:cover;object-position:top;border:4px solid #fff;background:#ffffff22;display:grid;place-items:center;font:700 40px/1 "Barlow Condensed"}
+.cm .p b{font:700 26px/1.02 "Barlow Condensed";text-transform:uppercase;text-align:center;letter-spacing:.5px}
+
+/* ================= player lower third ================= */
+.pl{position:absolute;left:50%;bottom:124px;display:flex;align-items:stretch;height:96px;transform:translate(-50%,24px);opacity:0;transition:transform .45s,opacity .35s;filter:drop-shadow(0 8px 20px #0009)}
+.pl.on{transform:translate(-50%,0);opacity:1}
+.pl .pb{width:96px;background:var(--c);display:grid;place-items:center}
+.pl .pb .cr{width:70px;height:70px}
+.pl .pt{background:rgba(12,38,72,.95);padding:0 30px 0 22px;display:flex;flex-direction:column;justify-content:center;border-bottom:5px solid var(--c);min-width:380px}
+.pl .pt b{font:700 46px/1 "Barlow Condensed";text-transform:uppercase;white-space:nowrap;letter-spacing:.5px}
+.pl .pt b i{font-style:normal;color:var(--nc);margin-right:10px}
+.pl .pt small{font:600 22px/1.1 "Barlow Condensed";letter-spacing:1.5px;color:#c7d8e8;text-transform:uppercase;margin-top:4px}
+.pl .ps{display:flex;background:rgba(8,26,50,.95);border-bottom:5px solid var(--cyan)}
+.pl .ps div{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 24px;min-width:100px}
+.pl .ps div+div{border-left:1px solid #ffffff22}
+.pl .ps span{font:700 18px/1 "Barlow Condensed";letter-spacing:1.5px;color:#9fc6ea;text-transform:uppercase;white-space:nowrap}
+.pl .ps em{font:700 44px/1 "Barlow Condensed";font-style:normal;margin-top:4px}
+.pl .ps:empty{display:none}
+
 /* ================= centre cards ================= */
 .card{position:absolute;left:50%;top:46%;width:1240px;transform:translate(-50%,-44%) scale(.96);opacity:0;transition:transform .55s cubic-bezier(.2,.9,.25,1.05),opacity .4s;filter:drop-shadow(0 24px 60px #000c)}
 .card.on{transform:translate(-50%,-50%);opacity:1}
@@ -214,7 +278,7 @@ root.innerHTML=`<div class="bk" id="bk"><div class="ic"><svg viewBox="0 0 24 24"
 <div class="su" id="su"></div><div class="pc r" id="pc"></div><div class="lu" id="lu"></div>
 <div class="bar" id="bar"><div class="bl" id="bl"></div><div class="tb h" id="th"></div><div class="tb a" id="ta"></div><div class="mg" id="mg"></div><div class="sp"></div>
  <div class="clk" id="clk"><span class="per" id="cp"></span><b id="ct">00:00</b></div><div class="tk off" id="tk"></div><div class="gn off" id="gn"></div><div class="pr off" id="pr"></div></div>
-<div class="ev" id="ev"></div><div class="wp" id="wp"><div class="pn p1"></div><div class="pn p2"></div><div class="pn p3"></div><div class="wt" id="wt"></div></div>`;
+<div class="ev" id="ev"></div><div class="cb" id="cbg"></div><div class="cm" id="cm"></div><div class="pl" id="pl"></div><div class="wp" id="wp"><div class="pn p1"></div><div class="pn p2"></div><div class="pn p3"></div><div class="wt" id="wt"></div></div>`;
 const $=id=>document.getElementById(id);
 
 /* ---- clock ---- */
@@ -228,7 +292,7 @@ function tm(side){const t=B[side]||{};const c1=col(t.c1,"#444444");return{...t,c
 const last={hs:null,as:null};
 function drawBar(){
  document.documentElement.style.setProperty("--acc",col(B.accent,"#1a8a3c"));
- $("bar").classList.toggle("on",!!B.bug);
+ $("bar").classList.toggle("on",!!B.bug&&B.style!=="corner");
  const L=B.blogo||{},info=B.info||{};
  $("bl").innerHTML=okImg(L.img)?`<img src="${esc(L.img)}" alt="">`:`<span class="t1">${esc(L.t1||info.round||"League 27")}</span><span class="t2">${esc(L.t2||"FOOTY")}</span>`;
  const M=B.msg||{},msgOn=live(M);
@@ -258,7 +322,7 @@ function drawBar(){
 
 /* ---- scoring play bar ---- */
 let evId="";
-function drawEvent(){const E=B.event||{},el=$("ev"),on=recent(E,3400);
+function drawEvent(){const E=B.event||{},el=$("ev"),on=recent(E,3400)&&B.style!=="corner";
  if(on&&E.id!==evId){evId=E.id;const w=esc(String(E.kind||"TRY").toUpperCase());const rep=Array(6).fill(`<span>${w}</span>`).join("");
   el.innerHTML=`<div class="rp">${rep}</div><div class="wd"><b>${w}</b></div>`}
  el.classList.toggle("on",on)}
@@ -308,6 +372,52 @@ function drawTeamHead(){const T=B.tban||{},el=$("tn"),on=live(T),t=tm(T.side==="
 /* ---- bunker ---- */
 function drawBunker(){$("bk").classList.toggle("on",!!B.bunker);$("bks").textContent=(B.blogo&&B.blogo.bunk)||"L27"}
 
+
+/* ---- corner scorebug ---- */
+const cl=t=>lum(t.c1)>165?"#111":"#fff";
+function drawCorner(){const corner=B.style==="corner",el=$("cbg");document.body.classList.toggle("corner",corner);
+ el.classList.toggle("on",!!B.bug&&corner);if(!corner)return;
+ const h=tm("home"),a=tm("away"),c=B.clock||{},L=B.blogo||{};
+ const sig=JSON.stringify([h,a,L.img]);
+ if(el.dataset.k!==sig){el.dataset.k=sig;
+  el.innerHTML=`<div class="lg2">${okImg(L.img)?`<img src="${esc(L.img)}" alt="">`:"L27"}</div><div class="ct h" style="--c:${h.c1};--tx:${cl(h)};--fc:${lum(h.c1)>200?"#111":h.c1}">${crest(h)}<span>${esc(h.code||h.short||"")}</span><div class="fw"></div></div><div class="cs" id="csh"></div><div class="cs" id="csa"></div><div class="ct a" style="--c:${a.c1};--tx:${cl(a)};--fc:${lum(a.c1)>200?"#111":a.c1}">${crest(a)}<span>${esc(a.code||a.short||"")}</span><div class="fw"></div></div><div class="cc"><small id="ccp"></small><b id="cct"></b></div><div class="ck off" id="ck"></div><div class="cg off" id="cg"></div><div class="cmg" id="cmg"></div>`;last.chs=null;last.cas=null}
+ for(const[k,id,p]of[["hs","csh","h"],["as","csa","a"]]){const e=$(id),val=+B[k]||0;if(+e.textContent!==val||e.textContent===""){const was=e.textContent;e.textContent=val;if(was!==""){e.classList.remove("pop");void e.offsetWidth;e.classList.add("pop")}}e.classList.toggle("poss",B.poss===p)}
+ el.classList.toggle("pre",c.per==="PRE");
+ const word=c.per==="HT"?"HALF<br>TIME":c.per==="FT"?"FULL<br>TIME":"";
+ $("ccp").textContent=word?"":({PRE:"Pre game","1":"1st half","2":"2nd half",GP:"Golden point"}[c.per]||"1st half");
+ const ct=$("cct");ct.classList.toggle("word",!!word);if(word)ct.innerHTML=word;
+ $("ccp").parentElement.style.display=c.hide===true&&!word?"none":"";
+ const six=recent(B.six,4500),ck=$("ck");
+ if(six){ck.className="ck six";ck.textContent="6 AGAIN"}else if(B.tackle==null||B.tackle===""||c.hide===true)ck.className="ck off";
+ else{const n=Math.max(0,Math.min(5,+B.tackle||0));ck.className="ck";ck.innerHTML=n===0?"ZERO":`${n}<small>${TK[n].slice(1)}</small>`}
+ const G=B.gain||{},cg=$("cg");if(live(G)&&+G.m>0){cg.className="cg";cg.textContent=`${+G.m}M GAIN`}else cg.className="cg off";
+ el.classList.toggle("ext",!ck.classList.contains("off")||!cg.classList.contains("off"));
+ if(!ck.classList.contains("off")&&!cg.classList.contains("off"))ck.style.borderRadius="0";else ck.style.borderRadius="";
+ // scoring flash on the team's tab
+ const E=B.event||{},fl=recent(E,4000);el.querySelectorAll(".ct").forEach(t=>{const s=t.classList.contains("h")?"h":"a";const on=fl&&(E.side||"h")===s;t.classList.toggle("fl",on);if(on)t.querySelector(".fw").textContent=String(E.kind||"TRY").toUpperCase().replace("PENALTY GOAL","PENALTY").replace("CONVERSION","CONV")});
+ // message strip
+ const M=B.msg||{},mo=live(M),mg=$("cmg"),mk=JSON.stringify(M);
+ if(mg.dataset.k!==mk){mg.dataset.k=mk;const t=M.side==="h"?h:M.side==="a"?a:null;
+  mg.innerHTML=(M.pre?`<span class="pre">${esc(M.pre)}</span>`:"")+(t?crest(t):"")+(M.kind==="stat"?`<span class="num">${esc(M.hv??"")}<i>|</i>${esc(M.av??"")}</span>`:M.main?`<span>${esc(M.main)}</span>`:"")+(M.tag?`<span class="tag ${M.tc==="red"?"red":M.tc==="green"?"green":""}">${esc(M.tag)}</span>`:"")}
+ mg.classList.toggle("on",mo)}
+
+/* ---- commentary team ---- */
+let cmKey="";
+function drawComm(){const C=B.comm||{},el=$("cm"),P=(Array.isArray(C.people)?C.people:[]).filter(p=>p&&p.name);
+ const key=JSON.stringify([C.title,P]);if(key!==cmKey){cmKey=key;
+  el.innerHTML=`${C.title?`<div class="ttl">${esc(C.title)}</div>`:""}<div class="ppl">${P.map(p=>{const parts=String(p.name).trim().split(/\s+/);const first=parts.length>1?parts.slice(0,-1).join(" "):"";const lastN=parts[parts.length-1];
+   return`<div class="p">${okImg(p.img)?`<img class="ph" src="${esc(p.img)}" alt="">`:`<div class="ph">${esc(ini(p.name))}</div>`}<b>${first?esc(first)+"<br>":""}${esc(lastN)}</b></div>`}).join("")}</div>`}
+ el.classList.toggle("on",live(C)&&P.length>0)}
+
+/* ---- player lower third ---- */
+let plKey="";
+function drawPlayerLT(){const P=B.plt||{},el=$("pl"),t=tm(P.side==="a"?"away":"home");
+ const key=JSON.stringify([P,t.c1,t.c2,t.img]);if(key!==plKey){plKey=key;
+  el.style.setProperty("--c",t.c1);el.style.setProperty("--nc",lum(t.c1)<60?t.c2:t.c1);
+  const st=(Array.isArray(P.stats)?P.stats:[]).slice(0,3);
+  el.innerHTML=`<div class="pb">${crest(t)}</div><div class="pt"><b>${P.n?`<i>${esc(P.n)}</i>`:""}${esc(P.name||"")}</b>${P.sub?`<small>${esc(P.sub)}</small>`:""}</div><div class="ps">${st.map(r=>`<div><span>${esc(r[0])}</span><em>${esc(r[1])}</em></div>`).join("")}</div>`}
+ el.classList.toggle("on",live(P))}
+
 /* ---- centre cards ---- */
 function ladder(z){const teams=z.teams||[],rows=teams.map((t,i)=>({t,i,p:0,w:0,d:0,l:0,b:0,pf:0,pa:0}));const done=m=>typeof m.hs==="number"&&typeof m.as==="number";
  (z.draw||[]).forEach(r=>{const ms=r.matches||[];if(!ms.length)return;const inR=new Set();let all=true;
@@ -331,10 +441,10 @@ function drawCard(){const C=B.card||{},el=$("card"),show=!!C.on;
  if(html!==cardKey){cardKey=html;el.innerHTML=html}
  el.classList.toggle("on",show)}
 
-function draw(){for(const f of[drawBar,drawEvent,drawWipe,drawLineup,drawSuper,drawCardP,drawTeamHead,drawBunker,drawCard])try{f()}catch(e){console.error(e)}tick()}
-function tick(){$("ct").textContent=fmt(clockMs())}
+function draw(){for(const f of[drawBar,drawCorner,drawComm,drawPlayerLT,drawEvent,drawWipe,drawLineup,drawSuper,drawCardP,drawTeamHead,drawBunker,drawCard])try{f()}catch(e){console.error(e)}tick()}
+function tick(){const t=fmt(clockMs());$("ct").textContent=t;const c=$("cct"),p=(B.clock||{}).per;if(c&&p!=="HT"&&p!=="FT")c.textContent=t}
 // timed graphics (auto-hide, line-up pages, 6 again, event bar) need re-checking every so often
-setInterval(()=>{tick();try{drawBar();drawEvent();drawWipe();drawLineup();drawSuper();drawCardP();drawTeamHead()}catch(e){}},250);
+setInterval(()=>{tick();try{drawBar();drawCorner();drawComm();drawPlayerLT();drawEvent();drawWipe();drawLineup();drawSuper();drawCardP();drawTeamHead()}catch(e){}},250);
 
 let ladKey="";
 function got(d){B=d||{};const C=B.card||{},k=C.on&&C.type==="ladder"?String(C.at||1):"";if(k&&k!==ladKey)loadSite();ladKey=k;draw()}
