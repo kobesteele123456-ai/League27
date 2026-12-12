@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>League 27 · Stream overlay</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* OBS browser source: 1920x1080, transparent. Every graphic is hidden until it's switched on in /graphics */
+*{box-sizing:border-box}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:transparent;font-family:"Barlow Condensed","Arial Narrow",sans-serif;color:#fff}
+body.preview{background:#1b2420 linear-gradient(135deg,#25332c,#0e1512)}
+:root{--acc:#1a8a3c;--ink:#0b0f0d;--panel:#101614;--panel2:#18201c}
+.cr{display:inline-grid;place-items:center;flex:none}
+.cr img,.cr svg{width:100%;height:100%;object-fit:contain;display:block}
+
+/* ---------- scorebug ---------- */
+.bug{position:absolute;left:56px;top:44px;display:flex;align-items:stretch;height:64px;filter:drop-shadow(0 8px 18px #0008);
+ transform:translateY(-140%);opacity:0;transition:transform .55s cubic-bezier(.2,.9,.25,1.1),opacity .35s}
+.bug.on{transform:none;opacity:1}
+.bug .lg{width:76px;background:var(--acc);display:grid;place-items:center;font:800 26px/1 "Barlow Condensed";letter-spacing:.5px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+.bug .lg img{max-width:62px;max-height:48px;object-fit:contain}
+.bug .tm{display:flex;align-items:center;background:var(--panel);position:relative;min-width:208px}
+.bug .tm::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--c)}
+.bug .tm .cr{width:44px;height:44px;margin:0 10px 0 18px}
+.bug .tm b{font:700 34px/1 "Barlow Condensed";letter-spacing:1px;flex:1;padding-right:12px;text-transform:uppercase}
+.bug .tm .sc{width:72px;align-self:stretch;display:grid;place-items:center;font:800 42px/1 "Barlow Condensed";background:var(--panel2);font-variant-numeric:tabular-nums}
+.bug .tm.a{border-left:2px solid #000}
+.bug .sc.pop{animation:pop .9s ease}
+@keyframes pop{0%{background:var(--c);transform:scale(1.25)}60%{background:var(--c)}100%{background:var(--panel2);transform:none}}
+.bug .clk{background:#fff;color:var(--ink);display:flex;align-items:center;gap:10px;padding:0 18px;min-width:150px}
+.bug .clk b{font:800 36px/1 "Barlow Condensed";font-variant-numeric:tabular-nums}
+.bug .clk small{font:700 18px/1 "Barlow Condensed";color:#fff;background:var(--acc);padding:5px 7px 4px;letter-spacing:1px}
+.bug .clk.hide{display:none}
+.flag{position:absolute;left:76px;top:100%;background:#f5c400;color:#111;font:800 22px/1 "Barlow Condensed";letter-spacing:2px;padding:7px 14px 6px;transform-origin:top;transform:scaleY(0);transition:transform .3s}
+.flag.on{transform:none}
+
+/* ---------- lower third ---------- */
+.lt{position:absolute;left:120px;bottom:110px;display:flex;align-items:stretch;height:132px;filter:drop-shadow(0 10px 24px #000a);
+ clip-path:inset(0 100% 0 0);transition:clip-path .6s cubic-bezier(.7,0,.2,1)}
+.lt.on{clip-path:inset(0 -40px 0 0)}
+.lt .cb{width:132px;background:var(--c);display:grid;place-items:center}
+.lt .cb .cr{width:96px;height:96px}
+.lt .ev{background:var(--c2t,#fff);color:var(--c3,#111);display:grid;place-items:center;padding:0 30px;font:800 76px/1 "Barlow Condensed";letter-spacing:2px;text-transform:uppercase;min-width:190px}
+.lt .tx{background:var(--panel);padding:0 44px 0 30px;display:flex;flex-direction:column;justify-content:center;min-width:420px;border-bottom:6px solid var(--acc)}
+.lt .tx b{font:700 56px/1 "Barlow Condensed";text-transform:uppercase;letter-spacing:.5px}
+.lt .tx small{font:600 28px/1.15 "Barlow Condensed";color:#c9d1cc;text-transform:uppercase;letter-spacing:1.5px;margin-top:6px}
+.lt .tx b:empty{display:none}
+
+/* ---------- centre card ---------- */
+.card{position:absolute;left:50%;top:50%;width:1240px;transform:translate(-50%,-44%) scale(.96);opacity:0;transition:transform .55s cubic-bezier(.2,.9,.25,1.05),opacity .4s;filter:drop-shadow(0 24px 60px #000c)}
+.card.on{transform:translate(-50%,-50%);opacity:1}
+.card .hd{background:var(--acc);display:flex;justify-content:space-between;align-items:center;padding:0 36px;height:72px;font:800 38px/1 "Barlow Condensed";letter-spacing:3px;text-transform:uppercase}
+.card .hd span{font-weight:600;font-size:26px;letter-spacing:2px;opacity:.9}
+.card .bd{background:var(--panel);padding:44px 48px}
+.card .ft{background:#fff;color:var(--ink);height:56px;display:flex;justify-content:center;align-items:center;gap:26px;font:700 26px/1 "Barlow Condensed";letter-spacing:2px;text-transform:uppercase}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:30px}
+.side{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.side .cr{width:210px;height:210px}
+.side b{font:800 48px/1 "Barlow Condensed";text-transform:uppercase;letter-spacing:1px}
+.side i{display:block;width:120px;height:8px;background:var(--c)}
+.mid{font:800 70px/1 "Barlow Condensed";color:#8b968f}
+.big{display:flex;align-items:center;gap:26px;font:800 150px/1 "Barlow Condensed";font-variant-numeric:tabular-nums}
+.big em{font-style:normal;font-size:70px;color:#5d6762}
+.win{color:#fff}.lose{color:#9aa39e}
+.lad{width:100%;border-collapse:collapse;font:600 34px/1 "Barlow Condensed"}
+.lad th{font-size:24px;letter-spacing:2px;color:#9aa39e;font-weight:700;text-align:center;padding:0 0 14px}
+.lad th:nth-child(2){text-align:left}
+.lad td{padding:9px 0;text-align:center;border-top:1px solid #ffffff14;font-variant-numeric:tabular-nums}
+.lad td.n{text-align:left;font-weight:700;text-transform:uppercase}
+.lad td.n span{display:inline-flex;align-items:center;gap:16px}
+.lad td.n .cr{width:42px;height:42px}
+.lad td.p{width:70px}
+.lad td.p i{display:inline-grid;place-items:center;width:46px;height:40px;font-style:normal;font-weight:800}
+.lad tr.t4 td.p i{background:#1a8a3c}.lad tr.t6 td.p i{background:#c99a00;color:#111}
+.lad td.pts{font-weight:800;color:#fff}
+.lad td{color:#d7ddd9}
+.lad th:nth-child(n+3),.lad td:nth-child(n+3){width:84px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+(()=>{
+const SB_URL="https://hubjjoaulhrniuccaxff.supabase.co",SB_KEY="sb_publishable_uqf5cNlPRA1vnJBOHQUAjQ_o2AgLe_x";
+const Q=new URLSearchParams(location.search);
+if(Q.has("preview"))document.body.classList.add("preview");
+const ONLY=(Q.get("only")||"").split(",").filter(Boolean); // e.g. ?only=bug,lower
+const want=k=>!ONLY.length||ONLY.includes(k);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const col=(c,f)=>/^#[0-9a-f]{6}$/i.test(c||"")?c:f;
+const okImg=u=>typeof u==="string"&&(/^https:\/\/hubjjoaulhrniuccaxff\.supabase\.co\/storage\/v1\/object\/public\/images\/[\w.-]+$/.test(u)||/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(u));
+const lum=h=>{const n=parseInt(h.slice(1),16);return((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000};
+function crest(t){t=t||{};if(okImg(t.img))return`<span class="cr"><img src="${esc(t.img)}" alt=""></span>`;
+ const a=col(t.c1,"#333333"),b=col(t.c2,"#eeeeee"),code=esc(String(t.code||"?").slice(0,3).toUpperCase());
+ return`<span class="cr"><svg viewBox="0 0 100 110"><path d="M8 6h84v46c0 28-19 46-42 54C27 98 8 80 8 52z" fill="${a}" stroke="${b}" stroke-width="6"/><path d="M8 40h84v12H8z" fill="${b}" opacity=".9"/><text x="50" y="86" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="30" fill="${b}">${code}</text></svg></span>`}
+
+let sb=null;try{sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false}})}catch(e){}
+let B={},SITE=null,off=0;
+const now=()=>Date.now()+off;
+async function sync(){if(!sb)return;try{const t0=Date.now();const{data}=await sb.rpc("server_now");const t1=Date.now();if(typeof data==="number")off=data-(t0+t1)/2}catch(e){}}
+
+const root=document.getElementById("root");
+root.innerHTML=`<div class="bug" id="bug"><div class="lg" id="lg"></div><div class="tm h" id="th"></div><div class="tm a" id="ta"></div><div class="clk" id="clk"><b id="ct">00:00</b><small id="cp">1ST</small></div><div class="flag" id="flag"></div></div>
+<div class="lt" id="lt"></div><div class="card" id="card"></div>`;
+const $=id=>document.getElementById(id);
+
+function clockMs(){const c=B.clock||{};let ms=+c.base||0;if(c.run&&c.at)ms+=Math.max(0,now()-c.at);return ms}
+const fmt=ms=>{const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+const PER={"1":"1ST","2":"2ND",HT:"HT",FT:"FT",GP:"GP",PRE:"PRE"};
+
+let lastS={hs:null,as:null};
+function tm(side){const t=B[side]||{};return{...t,c1:col(t.c1,"#444444"),c2:col(t.c2,"#ffffff")}}
+function drawBug(){
+ const el=$("bug");el.classList.toggle("on",!!B.bug&&want("bug"));
+ const accent=col(B.accent,"#1a8a3c");document.documentElement.style.setProperty("--acc",accent);
+ $("lg").innerHTML=okImg(B.logo)?`<img src="${esc(B.logo)}" alt="">`:"L27";
+ for(const[s,k,id]of[["home","hs","th"],["away","as","ta"]]){const t=tm(s),v=+B[k]||0;
+  const box=$(id);box.style.setProperty("--c",t.c1);
+  const cur=box.querySelector(".sc");
+  if(!cur||box.dataset.k!==JSON.stringify([t.code,t.img,t.c1,t.c2])){box.dataset.k=JSON.stringify([t.code,t.img,t.c1,t.c2]);box.innerHTML=`${crest(t)}<b>${esc(t.code||t.short||"---")}</b><i class="sc">${v}</i>`}
+  else if(+cur.textContent!==v){cur.textContent=v;if(lastS[k]!==null){cur.classList.remove("pop");void cur.offsetWidth;cur.classList.add("pop")}}
+  lastS[k]=v}
+ const c=B.clock||{};$("clk").classList.toggle("hide",c.hide===true);
+ $("cp").textContent=PER[c.per]||"1ST";
+ const f=$("flag");const flag=(B.flag||"").trim();f.textContent=flag;f.classList.toggle("on",!!flag);
+}
+function tick(){$("ct").textContent=fmt(clockMs());
+ const L=B.lower;if(L&&L.on&&+L.auto>0&&L.at&&now()>L.at+L.auto*1000&&$("lt").classList.contains("on"))$("lt").classList.remove("on")}
+
+let ltKey="";
+function drawLower(){const L=B.lower||{},el=$("lt");
+ const show=!!L.on&&want("lower")&&!(+L.auto>0&&L.at&&now()>L.at+L.auto*1000);
+ const t=tm(L.side==="a"?"away":"home");const key=JSON.stringify([L.id,L.kind,L.name,L.sub,L.side,t.c1,t.img]);
+ if(key!==ltKey){ltKey=key;const ink=lum(t.c2)>150?"#111":"#fff";
+  el.style.setProperty("--c",t.c1);el.style.setProperty("--c2t",t.c2);el.style.setProperty("--c3",ink);
+  el.innerHTML=`<div class="cb">${crest(t)}</div>${L.kind?`<div class="ev">${esc(L.kind)}</div>`:""}<div class="tx"><b>${esc(L.name||"")}</b><small>${esc(L.sub||t.name||"")}</small></div>`;
+  if(show){el.classList.remove("on");void el.offsetWidth}}
+ el.classList.toggle("on",show)}
+
+/* ladder, same rules as the site */
+function ladder(z){const teams=z.teams||[],rows=teams.map((t,i)=>({t,i,p:0,w:0,d:0,l:0,b:0,pf:0,pa:0}));const done=m=>typeof m.hs==="number"&&typeof m.as==="number";
+ (z.draw||[]).forEach(r=>{const ms=r.matches||[];if(!ms.length)return;const inR=new Set();let all=true;
+  ms.forEach(m=>{inR.add(+m.h);inR.add(+m.a);if(!done(m)){all=false;return}const H=rows[+m.h],A=rows[+m.a];if(!H||!A||H===A)return;
+   H.p++;A.p++;H.pf+=m.hs;H.pa+=m.as;A.pf+=m.as;A.pa+=m.hs;if(m.hs>m.as){H.w++;A.l++}else if(m.hs<m.as){A.w++;H.l++}else{H.d++;A.d++}});
+  if(all)rows.forEach(x=>{if(!inR.has(x.i))x.b++})});
+ rows.forEach(x=>{x.pts=x.w*2+x.d+x.b*2;x.diff=x.pf-x.pa});
+ return rows.sort((a,b)=>b.pts-a.pts||b.diff-a.diff||b.pf-a.pf||String(a.t.name).localeCompare(b.t.name))}
+function seasonZ(){if(!SITE||!Array.isArray(SITE.seasons))return null;const m=B.match;const s=m&&SITE.seasons[m.s]?m.s:+SITE.liveSeason;return SITE.seasons[s]||SITE.seasons[SITE.seasons.length-1]}
+
+let cardKey="";
+function drawCard(){const C=B.card||{},el=$("card"),show=!!C.on&&want("card");
+ const h=tm("home"),a=tm("away"),hs=+B.hs||0,as=+B.as||0,info=B.info||{};
+ const comp=esc(info.comp||"League 27"),rl=esc(info.round||"");
+ let html="";
+ if(C.type==="ladder"){const z=seasonZ();const rows=z?ladder(z):[];
+  html=`<div class="hd">Ladder<span>${comp}${z&&z.name?" · "+esc(z.name):""}</span></div><div class="bd"><table class="lad"><tr><th></th><th>Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>B</th><th>DIFF</th><th>PTS</th></tr>${rows.map((r,i)=>`<tr class="${i<4?"t4":i<6?"t6":""}"><td class="p"><i>${i+1}</i></td><td class="n"><span>${crest({...r.t,c1:col(r.t.c1,"#444444"),c2:col(r.t.c2,"#ffffff")})}${esc(r.t.name)}</span></td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.b}</td><td>${r.diff>0?"+":""}${r.diff}</td><td class="pts">${r.pts}</td></tr>`).join("")}</table></div>`}
+ else{const head=C.type==="pre"?"Match day":C.type==="ht"?"Half time":C.type==="ft"?"Full time":esc(C.text||"");
+  const mid=C.type==="pre"?`<div class="mid">V</div>`:`<div class="big"><span class="${hs>=as?"win":"lose"}">${hs}</span><em>–</em><span class="${as>=hs?"win":"lose"}">${as}</span></div>`;
+  const side=t=>`<div class="side" style="--c:${t.c1}">${crest(t)}<b>${esc(t.short||t.name||"")}</b><i></i></div>`;
+  const foot=[info.venue,info.when].filter(Boolean).map(esc).join("<span>·</span>");
+  html=`<div class="hd">${head}<span>${comp}${rl?" · "+rl:""}</span></div><div class="bd"><div class="vs">${side(h)}${mid}${side(a)}</div></div>${foot?`<div class="ft">${foot}</div>`:""}`}
+ const key=html;if(key!==cardKey){cardKey=key;el.innerHTML=html}
+ el.classList.toggle("on",show)}
+
+function draw(){try{drawBug();drawLower();drawCard();tick()}catch(e){console.error(e)}}
+async function load(){if(!sb)return;try{const{data}=await sb.from("broadcast").select("data").eq("id",1).maybeSingle();if(data&&data.data)got(data.data)}catch(e){}}
+async function loadSite(){if(!sb)return;try{const{data}=await sb.from("site").select("data").eq("id",1).maybeSingle();if(data&&data.data){SITE=data.data;cardKey="";draw()}}catch(e){}}
+
+setInterval(tick,250);
+sync().then(load);loadSite();
+let ladKey="";
+function got(d){B=d;const C=B.card||{},k=C.on&&C.type==="ladder"?String(C.at||1):"";if(k&&k!==ladKey)loadSite();ladKey=k;draw()}
+if(sb){sb.channel("bc-overlay").on("postgres_changes",{event:"*",schema:"public",table:"broadcast"},p=>{if(p.new&&p.new.data)got(p.new.data)}).subscribe()}
+setInterval(load,5000);       // safety net if the live connection drops
+setInterval(loadSite,60000);
+setInterval(sync,120000);
+})();
+</script>
+</body>
+</html>
