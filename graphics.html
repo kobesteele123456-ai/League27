@@ -388,7 +388,10 @@ async function start(){await Promise.all([sync(),loadSite()]);try{await loadB()}
  sb.channel("bc-panel").on("postgres_changes",{event:"*",schema:"public",table:"broadcast"},p=>{if(p.new&&p.new.data){const hadMatch=mkey(B.match);B=p.new.data;paint();if(mkey(B.match)!==hadMatch)paintMatch()}}).subscribe(s=>status(s==="SUBSCRIBED"));
  setInterval(()=>{const t=$("ct");if(t)t.textContent=fmt(clockMs())},250);
  setInterval(paint,1000);  // timed graphics drop off air on their own
- setInterval(()=>{if(!connected)loadB()},5000);setInterval(sync,120000)}
+ setInterval(()=>{if(!connected)loadB()},5000);setInterval(sync,120000);
+ // offer a reload when a newer panel is live
+ setInterval(async()=>{try{const t=await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text());const m=/const BUILD="([^"]+)"/.exec(t);if(m&&m[1]!==BUILD&&!$("upd")){const d=document.createElement("button");d.id="upd";d.className="go";d.textContent="New version ready · tap to reload";d.style.cssText="position:fixed;right:18px;bottom:18px;z-index:30";d.onclick=()=>location.reload();document.body.appendChild(d)}}catch(e){}},60000)}
+const BUILD="2026-12-12-a";
 
 (async()=>{if(!sb){gate("Can't reach the League 27 server right now.");return}
  try{if(await isAdmin())start();else gate("")}catch(e){gate("")}})();

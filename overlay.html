@@ -456,6 +456,9 @@ if(sb){sb.channel("bc-overlay").on("postgres_changes",{event:"*",schema:"public"
 setInterval(load,5000);
 setInterval(loadSite,60000);
 setInterval(sync,120000);
+// OBS keeps old copies of pages: check for a newer overlay every minute and reload into it
+const BUILD="2026-12-12-a";
+setInterval(async()=>{try{const t=await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.text());const m=/const BUILD="([^"]+)"/.exec(t);if(m&&m[1]!==BUILD)location.replace(location.pathname+"?v="+Date.now()+(location.search.includes("preview")?"&preview":""))}catch(e){}},60000);
 })();
 </script>
 </body>
