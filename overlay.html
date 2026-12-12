@@ -8,76 +8,173 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* OBS browser source: 1920x1080, transparent. Every graphic is hidden until it's switched on in /graphics */
+/* OBS browser source: 1920x1080, transparent. Everything is hidden until it's switched on in /graphics.html */
 *{box-sizing:border-box}
 html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:transparent;font-family:"Barlow Condensed","Arial Narrow",sans-serif;color:#fff}
-body.preview{background:#1b2420 linear-gradient(135deg,#25332c,#0e1512)}
-:root{--acc:#1a8a3c;--ink:#0b0f0d;--panel:#101614;--panel2:#18201c}
+body.preview{background:#2d4a33 radial-gradient(ellipse at 50% 30%,#4a7a4f,#1d3322)}
+:root{--acc:#1a8a3c;--navy:#0a1d33;--navy2:#123457;--cyan:#1a9be0;--red:#e3262b;--green:#2fbf4a;--ink:#0b0f0d}
 .cr{display:inline-grid;place-items:center;flex:none}
 .cr img,.cr svg{width:100%;height:100%;object-fit:contain;display:block}
+.U{text-transform:uppercase}
 
-/* ---------- scorebug ---------- */
-.bug{position:absolute;left:56px;top:44px;display:flex;align-items:stretch;height:64px;filter:drop-shadow(0 8px 18px #0008);
- transform:translateY(-140%);opacity:0;transition:transform .55s cubic-bezier(.2,.9,.25,1.1),opacity .35s}
-.bug.on{transform:none;opacity:1}
-.bug .lg{width:76px;background:var(--acc);display:grid;place-items:center;font:800 26px/1 "Barlow Condensed";letter-spacing:.5px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
-.bug .lg img{max-width:62px;max-height:48px;object-fit:contain}
-.bug .tm{display:flex;align-items:center;background:var(--panel);position:relative;min-width:208px}
-.bug .tm::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--c)}
-.bug .tm .cr{width:44px;height:44px;margin:0 10px 0 18px}
-.bug .tm b{font:700 34px/1 "Barlow Condensed";letter-spacing:1px;flex:1;padding-right:12px;text-transform:uppercase}
-.bug .tm .sc{width:72px;align-self:stretch;display:grid;place-items:center;font:800 42px/1 "Barlow Condensed";background:var(--panel2);font-variant-numeric:tabular-nums}
-.bug .tm.a{border-left:2px solid #000}
-.bug .sc.pop{animation:pop .9s ease}
-@keyframes pop{0%{background:var(--c);transform:scale(1.25)}60%{background:var(--c)}100%{background:var(--panel2);transform:none}}
-.bug .clk{background:#fff;color:var(--ink);display:flex;align-items:center;gap:10px;padding:0 18px;min-width:150px}
-.bug .clk b{font:800 36px/1 "Barlow Condensed";font-variant-numeric:tabular-nums}
-.bug .clk small{font:700 18px/1 "Barlow Condensed";color:#fff;background:var(--acc);padding:5px 7px 4px;letter-spacing:1px}
-.bug .clk.hide{display:none}
-.flag{position:absolute;left:76px;top:100%;background:#f5c400;color:#111;font:800 22px/1 "Barlow Condensed";letter-spacing:2px;padding:7px 14px 6px;transform-origin:top;transform:scaleY(0);transition:transform .3s}
-.flag.on{transform:none}
+/* ================= bottom scorebug bar ================= */
+.bar{position:absolute;z-index:3;left:0;right:0;bottom:26px;height:78px;display:flex;align-items:center;padding:0 34px 0 130px;
+ background:linear-gradient(180deg,#16395f 0%,#0b2240 46%,#081a31 100%);border-top:2px solid #3f7fb9;border-bottom:2px solid #0a335b;
+ transform:translateY(160%);transition:transform .55s cubic-bezier(.2,.9,.25,1.05);box-shadow:0 -6px 24px #0006}
+.bar::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,#ffffff07 0 2px,transparent 2px 9px);pointer-events:none}
+.bar::after{content:"";position:absolute;left:0;top:0;bottom:0;width:150px;background:radial-gradient(circle at 30% 50%,#4aa3ff33 0 1.5px,transparent 2px) 0 0/9px 9px;opacity:.7}
+.bar.on{transform:none}
+.bl{display:flex;flex-direction:column;align-items:center;margin-right:30px;flex:none;position:relative;z-index:1}
+.bl .t1{background:#fff;color:var(--navy);font:700 15px/1 "Barlow Condensed";letter-spacing:1px;padding:3px 7px 2px;border:1px solid #9fb6cc;text-transform:uppercase;white-space:nowrap}
+.bl .t2{font:800 37px/.95 "Barlow Condensed";letter-spacing:3px;color:transparent;-webkit-text-stroke:1.4px #e9f1f8;text-transform:uppercase;white-space:nowrap;margin-top:1px}
+.bl img{max-height:60px;max-width:130px;object-fit:contain}
+.tb{display:flex;align-items:center;height:60px;position:relative;flex:none;z-index:1}
+.tb .cb{width:86px;height:60px;display:grid;place-items:center;background:linear-gradient(90deg,transparent,var(--cd) 60%)}
+.tb .cb .cr{width:54px;height:54px;filter:drop-shadow(0 2px 3px #0008)}
+.tb .nm{height:60px;display:flex;align-items:center;justify-content:flex-end;overflow:hidden;max-width:236px;width:236px;padding-right:12px;
+ background:linear-gradient(90deg,var(--cd),var(--c));font:600 47px/1 "Barlow Condensed";letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;
+ transition:max-width .45s cubic-bezier(.6,0,.3,1),padding .45s}
+.tb .sc{width:78px;height:58px;background:#fff;color:#111;display:grid;place-items:center;font:700 52px/1 "Barlow Condensed";font-variant-numeric:tabular-nums;position:relative;margin-right:2px}
+.tb .sc.poss::after{content:"";position:absolute;left:18px;right:18px;bottom:-9px;height:5px;background:var(--red);box-shadow:0 0 6px #e3262b99}
+.tb .sc.pop{animation:pop 1s ease}
+@keyframes pop{0%{background:#ffe34d;transform:scale(1.18)}100%{background:#fff;transform:none}}
+.tb.a{margin-left:4px}
+.bar.msg .tb .nm{max-width:0;padding:0}
+.mg{flex:0 0 auto;max-width:0;overflow:hidden;display:flex;align-items:center;gap:14px;white-space:nowrap;height:60px;transition:max-width .5s cubic-bezier(.6,0,.3,1);z-index:1;font:600 46px/1 "Barlow Condensed";text-transform:uppercase}
+.bar.msg .mg{max-width:1000px;padding:0 20px 0 26px}
+.mg .pre{font-weight:700;font-size:38px;letter-spacing:1px}
+.mg .cr{width:52px;height:46px}
+.mg .tag{font-weight:700;font-size:40px;padding:4px 10px 2px;border-radius:3px;background:#fff;color:#111}
+.mg .tag.red{background:var(--red);color:#fff}.mg .tag.green{background:var(--green);color:#fff}
+.mg .num{display:inline-flex;gap:14px;font-weight:700}.mg .num i{font-style:normal;color:#9cc4ea}
+.sp{flex:1;min-width:10px}
+.clk{display:flex;align-items:center;gap:8px;height:56px;padding:0 12px 0 8px;border:2px solid #3d6f9f;background:#081a31cc;z-index:1;flex:none;margin-left:18px}
+.clk .per{display:grid;background:#fff;color:#0a1d33;font:800 13px/1 "Barlow Condensed";padding:3px 3px 2px;border-radius:2px;text-align:center;min-width:32px}
+.clk b{font:600 50px/1 "Barlow Condensed";font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.clk.hide{display:none}
+.tk{height:56px;min-width:84px;margin-left:10px;display:flex;align-items:center;justify-content:center;padding:0 12px;z-index:1;flex:none;
+ background:linear-gradient(180deg,#38b6f4,#1484c8);border:2px solid #9fdcff;font:700 48px/1 "Barlow Condensed";transform-origin:left;transition:transform .3s}
+.tk small{font-size:28px;margin-left:2px;align-self:flex-end;margin-bottom:9px}
+.tk.off{transform:scaleX(0);margin-left:0;padding:0;min-width:0;width:0;border:0}
+.tk.six{background:#fff;color:#0a1d33;border-color:#cfe3f5;font-size:40px}
+.gn{height:56px;margin-left:8px;display:flex;align-items:center;padding:0 12px;background:linear-gradient(180deg,#4ed36b,#20a33c);border:2px solid #b8f5c6;font:700 46px/1 "Barlow Condensed";z-index:1;flex:none;transform-origin:left;transition:transform .3s}
+.gn small{font-size:28px;margin:0 6px 0 1px;align-self:flex-end;margin-bottom:9px}
+.gn.off{transform:scaleX(0);width:0;padding:0;margin:0;border:0}
+.pr{display:flex;align-items:center;gap:10px;padding-left:16px;margin-left:16px;border-left:2px solid #6fa3d3;height:50px;z-index:1;flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap}
+.pr svg{width:22px;height:40px}
+.pr div{display:grid;font:700 20px/1.02 "Barlow Condensed";text-transform:uppercase;letter-spacing:.3px}
+.pr div i{font-style:normal;font-weight:600;color:#cfe0ef}
+.pr.off{display:none}
+/* scoring play bar (TRY / CONVERSION) sits over the scorebug */
+.ev{position:absolute;z-index:6;left:0;right:0;bottom:26px;height:78px;overflow:hidden;background:linear-gradient(180deg,#2060c0,#0f3f8f);border-top:2px solid #6fa8ff;opacity:0;transform:scaleY(0);transition:transform .3s,opacity .3s}
+.ev.on{opacity:1;transform:none}
+.ev .rp{position:absolute;top:0;bottom:0;display:flex;align-items:center;gap:180px;white-space:nowrap;font:600 54px/1 "Barlow Condensed";letter-spacing:26px;color:transparent;-webkit-text-stroke:1.3px #9cc8ff;text-transform:uppercase;animation:slide 3.4s linear forwards}
+.ev .rp.b{animation-name:slide2;-webkit-text-stroke:0;color:#ffffffee;font-weight:700}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(-520px)}}
+@keyframes slide2{from{transform:translateX(860px)}to{transform:translateX(300px)}}
 
-/* ---------- lower third ---------- */
-.lt{position:absolute;left:120px;bottom:110px;display:flex;align-items:stretch;height:132px;filter:drop-shadow(0 10px 24px #000a);
- clip-path:inset(0 100% 0 0);transition:clip-path .6s cubic-bezier(.7,0,.2,1)}
-.lt.on{clip-path:inset(0 -40px 0 0)}
-.lt .cb{width:132px;background:var(--c);display:grid;place-items:center}
-.lt .cb .cr{width:96px;height:96px}
-.lt .ev{background:var(--c2t,#fff);color:var(--c3,#111);display:grid;place-items:center;padding:0 30px;font:800 76px/1 "Barlow Condensed";letter-spacing:2px;text-transform:uppercase;min-width:190px}
-.lt .tx{background:var(--panel);padding:0 44px 0 30px;display:flex;flex-direction:column;justify-content:center;min-width:420px;border-bottom:6px solid var(--acc)}
-.lt .tx b{font:700 56px/1 "Barlow Condensed";text-transform:uppercase;letter-spacing:.5px}
-.lt .tx small{font:600 28px/1.15 "Barlow Condensed";color:#c9d1cc;text-transform:uppercase;letter-spacing:1.5px;margin-top:6px}
-.lt .tx b:empty{display:none}
+/* ================= line-up strip (above the bar) ================= */
+.lu{position:absolute;left:180px;right:0;bottom:106px;height:72px;transform:translateY(30px);opacity:0;transition:transform .45s,opacity .35s}
+.lu.on{transform:none;opacity:1}
+.lu .top{height:50px;display:flex;align-items:center;background:linear-gradient(90deg,#0b0d10 0%,#22262b 60%,#3a3f45 100%)}
+.lu .top .ac{width:14px;height:50px;background:var(--red)}
+.lu .ttl{width:440px;padding-left:24px;font:600 40px/1 "Barlow Condensed";text-transform:uppercase;letter-spacing:.5px}
+.lu .pl{display:flex;flex:1}
+.lu .pl div{flex:1;text-align:center;font:600 38px/1 "Barlow Condensed";text-transform:uppercase;white-space:nowrap}
+.lu .pl div i{font-style:normal;margin-right:14px}
+.lu .bot{height:22px;display:flex;background:var(--red);padding-left:454px}
+.lu .bot div{flex:1;text-align:center;font:700 19px/22px "Barlow Condensed";text-transform:uppercase;letter-spacing:1px}
+.lu .fade{animation:fadein .4s}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
-/* ---------- centre card ---------- */
-.card{position:absolute;left:50%;top:50%;width:1240px;transform:translate(-50%,-44%) scale(.96);opacity:0;transition:transform .55s cubic-bezier(.2,.9,.25,1.05),opacity .4s;filter:drop-shadow(0 24px 60px #000c)}
+/* ================= name super (commentator / expert) ================= */
+.su{position:absolute;left:126px;bottom:112px;width:400px;transform:translateX(-30px);opacity:0;transition:transform .45s,opacity .35s;filter:drop-shadow(0 6px 14px #0009)}
+.su.on{transform:none;opacity:1}
+.su .box{display:flex;height:150px;background:linear-gradient(135deg,#1c5d8f,#0d2e52)}
+.su .vt{width:34px;background:#0c1520;display:grid;place-items:center}
+.su .vt span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font:600 21px/1 "Barlow Condensed";letter-spacing:2px;text-transform:uppercase}
+.su .in{flex:1;position:relative;overflow:hidden;background:repeating-linear-gradient(45deg,#ffffff0a 0 3px,transparent 3px 7px),linear-gradient(135deg,#1c5d8f,#0d2e52);border-left:6px solid var(--cyan)}
+.su .ph{position:absolute;left:30px;bottom:52px;width:120px;height:120px;object-fit:cover;object-position:top}
+.su .ini{position:absolute;left:34px;bottom:56px;width:90px;height:90px;border-radius:50%;background:#ffffff22;display:grid;place-items:center;font:700 40px/1 "Barlow Condensed"}
+.su .nm{position:absolute;left:0;right:0;bottom:0;height:52px;background:linear-gradient(90deg,#1d6fc4,#155296);display:flex;align-items:center;padding-left:14px;font:600 40px/1 "Barlow Condensed";text-transform:uppercase;white-space:nowrap}
+.su .sb{height:38px;background:#0c1520e6;display:flex;align-items:center;padding-left:48px;font:500 27px/1 "Barlow Condensed";text-transform:uppercase;letter-spacing:.5px;color:#e4ecf3;white-space:nowrap}
+.su .sb:empty{display:none}
+
+/* ================= player stats card ================= */
+.pc{position:absolute;bottom:112px;width:300px;display:flex;filter:drop-shadow(0 8px 20px #000a);opacity:0;transition:transform .45s,opacity .35s}
+.pc.r{right:56px;transform:translateX(40px)}.pc.l{left:56px;transform:translateX(-40px)}
+.pc.on{opacity:1;transform:none}
+.pc .vn{width:50px;background:#0a1d33;border-right:6px solid var(--red);display:flex;align-items:flex-end;justify-content:center;padding-bottom:16px}
+.pc .vn span{writing-mode:vertical-rl;transform:rotate(180deg);font:600 34px/1 "Barlow Condensed";text-transform:uppercase;white-space:nowrap;letter-spacing:.5px}
+.pc .bd{flex:1;background:linear-gradient(180deg,var(--c) 0,var(--cd) 100%)}
+.pc .hd{height:150px;position:relative;overflow:hidden;background:repeating-linear-gradient(45deg,#ffffff0d 0 3px,transparent 3px 7px)}
+.pc .hd img.ph{position:absolute;left:14px;bottom:0;height:140px;width:140px;object-fit:cover;object-position:top}
+.pc .hd .cr{position:absolute;right:12px;top:12px;width:78px;height:78px;filter:drop-shadow(0 2px 4px #0008)}
+.pc .hd .ini{position:absolute;left:24px;bottom:18px;width:100px;height:100px;border-radius:50%;background:#ffffff22;display:grid;place-items:center;font:700 44px/1 "Barlow Condensed"}
+.pc table{width:100%;border-collapse:collapse;background:#0a1d33e8}
+.pc td{font:600 25px/1 "Barlow Condensed";padding:7px 14px;text-transform:uppercase;border-top:1px solid #ffffff14}
+.pc td+td{text-align:right;font-weight:700;font-size:28px}
+
+/* ================= bunker tag ================= */
+.bk{position:absolute;left:102px;top:70px;display:flex;align-items:stretch;height:66px;background:#fff;box-shadow:0 6px 18px #0008;transform:translateX(-30px);opacity:0;transition:transform .4s,opacity .3s}
+.bk.on{transform:none;opacity:1}
+.bk .ic{width:66px;background:#1f5fd6;display:grid;place-items:center}
+.bk .ic svg{width:34px;height:34px}
+.bk .sm{writing-mode:vertical-rl;transform:rotate(180deg);color:#0a1d33;font:800 15px/1 "Barlow Condensed";letter-spacing:1px;padding:0 2px 0 8px;text-align:center}
+.bk b{color:#0a0a0a;font:800 58px/66px "Barlow Condensed";padding:0 18px 0 4px;letter-spacing:.5px}
+
+/* ================= team headline (e.g. GRAND FINALISTS) ================= */
+.tn{position:absolute;left:0;bottom:0;width:1100px;height:300px;display:flex;align-items:flex-end;padding:0 0 132px 64px;gap:22px;
+ background:radial-gradient(ellipse at 0% 100%,var(--g) 0%,transparent 70%);opacity:0;transition:opacity .5s}
+.tn.on{opacity:1}
+.tn .cr{width:120px;height:120px;filter:drop-shadow(0 4px 8px #000a);transform:translateX(-30px);transition:transform .6s}
+.tn.on .cr{transform:none}
+.tn .tx{display:grid;transform:translateX(-40px);transition:transform .6s .05s}
+.tn.on .tx{transform:none}
+.tn .tx b{font:800 66px/.92 "Barlow Condensed";text-transform:uppercase;color:var(--tc);letter-spacing:1px;text-shadow:0 2px 10px #0006}
+.tn .tx span{font:700 62px/.95 "Barlow Condensed";text-transform:uppercase;text-shadow:0 2px 10px #000a}
+
+/* ================= replay wipe ================= */
+.wp{position:absolute;z-index:10;inset:0;pointer-events:none;overflow:hidden;visibility:hidden}
+.wp.go{visibility:visible}
+.wp .pn{position:absolute;top:-20%;bottom:-20%;width:150%;left:-160%;transform:skewX(-18deg)}
+.wp.go .pn{animation:wipe 1.7s cubic-bezier(.7,0,.3,1) forwards}
+.wp .p1{background:linear-gradient(90deg,#0a1d33,#123457 70%,#1a9be0)}
+.wp .p2{background:var(--acc);animation-delay:.08s!important}
+.wp .p3{background:#fff;animation-delay:.14s!important;width:6%}
+@keyframes wipe{0%{left:-160%}42%{left:-25%}58%{left:-25%}100%{left:130%}}
+.wp .wt{position:absolute;inset:0;display:grid;place-items:center;font:800 230px/1 "Barlow Condensed";letter-spacing:22px;text-transform:uppercase;color:transparent;-webkit-text-stroke:3px #ffffffcc;opacity:0}
+.wp.go .wt{animation:wt 1.7s ease forwards}
+@keyframes wt{0%,30%{opacity:0;transform:scale(1.15)}45%,58%{opacity:1;transform:none}75%,100%{opacity:0;transform:scale(.95)}}
+
+/* ================= centre cards ================= */
+.card{position:absolute;left:50%;top:46%;width:1240px;transform:translate(-50%,-44%) scale(.96);opacity:0;transition:transform .55s cubic-bezier(.2,.9,.25,1.05),opacity .4s;filter:drop-shadow(0 24px 60px #000c)}
 .card.on{transform:translate(-50%,-50%);opacity:1}
-.card .hd{background:var(--acc);display:flex;justify-content:space-between;align-items:center;padding:0 36px;height:72px;font:800 38px/1 "Barlow Condensed";letter-spacing:3px;text-transform:uppercase}
-.card .hd span{font-weight:600;font-size:26px;letter-spacing:2px;opacity:.9}
-.card .bd{background:var(--panel);padding:44px 48px}
+.card .hd{background:linear-gradient(90deg,#0a1d33,#123457);border-bottom:5px solid var(--cyan);display:flex;justify-content:space-between;align-items:center;padding:0 36px;height:76px;font:700 44px/1 "Barlow Condensed";letter-spacing:2px;text-transform:uppercase}
+.card .hd span{font-weight:600;font-size:28px;letter-spacing:1.5px;color:#cfe0ef}
+.card .cb{background:#0d1622;padding:44px 48px}
 .card .ft{background:#fff;color:var(--ink);height:56px;display:flex;justify-content:center;align-items:center;gap:26px;font:700 26px/1 "Barlow Condensed";letter-spacing:2px;text-transform:uppercase}
 .vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:30px}
 .side{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
 .side .cr{width:210px;height:210px}
-.side b{font:800 48px/1 "Barlow Condensed";text-transform:uppercase;letter-spacing:1px}
+.side b{font:700 52px/1 "Barlow Condensed";text-transform:uppercase;letter-spacing:1px}
 .side i{display:block;width:120px;height:8px;background:var(--c)}
-.mid{font:800 70px/1 "Barlow Condensed";color:#8b968f}
-.big{display:flex;align-items:center;gap:26px;font:800 150px/1 "Barlow Condensed";font-variant-numeric:tabular-nums}
+.mid{font:800 70px/1 "Barlow Condensed";color:#7f8b97}
+.big{display:flex;align-items:center;gap:26px;font:700 150px/1 "Barlow Condensed";font-variant-numeric:tabular-nums}
 .big em{font-style:normal;font-size:70px;color:#5d6762}
-.win{color:#fff}.lose{color:#9aa39e}
+.lose{color:#8c97a2}
 .lad{width:100%;border-collapse:collapse;font:600 34px/1 "Barlow Condensed"}
-.lad th{font-size:24px;letter-spacing:2px;color:#9aa39e;font-weight:700;text-align:center;padding:0 0 14px}
+.lad th{font-size:24px;letter-spacing:2px;color:#9aa8b5;font-weight:700;text-align:center;padding:0 0 14px}
 .lad th:nth-child(2){text-align:left}
-.lad td{padding:9px 0;text-align:center;border-top:1px solid #ffffff14;font-variant-numeric:tabular-nums}
-.lad td.n{text-align:left;font-weight:700;text-transform:uppercase}
+.lad td{padding:9px 0;text-align:center;border-top:1px solid #ffffff14;font-variant-numeric:tabular-nums;color:#d7dee5}
+.lad th:nth-child(n+3),.lad td:nth-child(n+3){width:84px}
+.lad td.n{text-align:left;font-weight:700;text-transform:uppercase;color:#fff}
 .lad td.n span{display:inline-flex;align-items:center;gap:16px}
 .lad td.n .cr{width:42px;height:42px}
 .lad td.p{width:70px}
-.lad td.p i{display:inline-grid;place-items:center;width:46px;height:40px;font-style:normal;font-weight:800}
+.lad td.p i{display:inline-grid;place-items:center;width:46px;height:40px;font-style:normal;font-weight:800;color:#fff}
 .lad tr.t4 td.p i{background:#1a8a3c}.lad tr.t6 td.p i{background:#c99a00;color:#111}
 .lad td.pts{font-weight:800;color:#fff}
-.lad td{color:#d7ddd9}
-.lad th:nth-child(n+3),.lad td:nth-child(n+3){width:84px}
 </style>
 </head>
 <body>
@@ -88,12 +185,12 @@ body.preview{background:#1b2420 linear-gradient(135deg,#25332c,#0e1512)}
 const SB_URL="https://hubjjoaulhrniuccaxff.supabase.co",SB_KEY="sb_publishable_uqf5cNlPRA1vnJBOHQUAjQ_o2AgLe_x";
 const Q=new URLSearchParams(location.search);
 if(Q.has("preview"))document.body.classList.add("preview");
-const ONLY=(Q.get("only")||"").split(",").filter(Boolean); // e.g. ?only=bug,lower
-const want=k=>!ONLY.length||ONLY.includes(k);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const col=(c,f)=>/^#[0-9a-f]{6}$/i.test(c||"")?c:f;
 const okImg=u=>typeof u==="string"&&(/^https:\/\/hubjjoaulhrniuccaxff\.supabase\.co\/storage\/v1\/object\/public\/images\/[\w.-]+$/.test(u)||/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(u));
 const lum=h=>{const n=parseInt(h.slice(1),16);return((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000};
+const shade=(h,k)=>{const n=parseInt(h.slice(1),16);const f=x=>Math.max(0,Math.min(255,Math.round(x*k)));return"#"+[n>>16,(n>>8)&255,n&255].map(f).map(x=>x.toString(16).padStart(2,"0")).join("")};
+const ini=n=>String(n||"").split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join("").toUpperCase();
 function crest(t){t=t||{};if(okImg(t.img))return`<span class="cr"><img src="${esc(t.img)}" alt=""></span>`;
  const a=col(t.c1,"#333333"),b=col(t.c2,"#eeeeee"),code=esc(String(t.code||"?").slice(0,3).toUpperCase());
  return`<span class="cr"><svg viewBox="0 0 100 110"><path d="M8 6h84v46c0 28-19 46-42 54C27 98 8 80 8 52z" fill="${a}" stroke="${b}" stroke-width="6"/><path d="M8 40h84v12H8z" fill="${b}" opacity=".9"/><text x="50" y="86" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="30" fill="${b}">${code}</text></svg></span>`}
@@ -102,46 +199,111 @@ let sb=null;try{sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSess
 let B={},SITE=null,off=0;
 const now=()=>Date.now()+off;
 async function sync(){if(!sb)return;try{const t0=Date.now();const{data}=await sb.rpc("server_now");const t1=Date.now();if(typeof data==="number")off=data-(t0+t1)/2}catch(e){}}
+// on and not timed out
+const live=o=>!!(o&&o.on&&!(+o.auto>0&&o.at&&now()>o.at+o.auto*1000));
+const recent=(o,ms)=>!!(o&&o.at&&now()-o.at>=-500&&now()-o.at<ms);
 
 const root=document.getElementById("root");
-root.innerHTML=`<div class="bug" id="bug"><div class="lg" id="lg"></div><div class="tm h" id="th"></div><div class="tm a" id="ta"></div><div class="clk" id="clk"><b id="ct">00:00</b><small id="cp">1ST</small></div><div class="flag" id="flag"></div></div>
-<div class="lt" id="lt"></div><div class="card" id="card"></div>`;
+root.innerHTML=`<div class="bk" id="bk"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 3l17 9-17 9 4-9z" fill="#fff"/></svg></div><div class="sm" id="bks">L27</div><b>BUNKER</b></div>
+<div class="tn" id="tn"></div><div class="card" id="card"></div>
+<div class="su" id="su"></div><div class="pc r" id="pc"></div><div class="lu" id="lu"></div>
+<div class="bar" id="bar"><div class="bl" id="bl"></div><div class="tb h" id="th"></div><div class="tb a" id="ta"></div><div class="mg" id="mg"></div><div class="sp"></div>
+ <div class="clk" id="clk"><span class="per" id="cp"></span><b id="ct">00:00</b></div><div class="tk off" id="tk"></div><div class="gn off" id="gn"></div><div class="pr off" id="pr"></div></div>
+<div class="ev" id="ev"></div><div class="wp" id="wp"><div class="pn p1"></div><div class="pn p2"></div><div class="pn p3"></div><div class="wt" id="wt"></div></div>`;
 const $=id=>document.getElementById(id);
 
+/* ---- clock ---- */
 function clockMs(){const c=B.clock||{};let ms=+c.base||0;if(c.run&&c.at)ms+=Math.max(0,now()-c.at);return ms}
 const fmt=ms=>{const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
-const PER={"1":"1ST","2":"2ND",HT:"HT",FT:"FT",GP:"GP",PRE:"PRE"};
+const PER={PRE:["PRE","GAME"],"1":["1ST","HALF"],"2":["2ND","HALF"],HT:["HALF","TIME"],FT:["FULL","TIME"],GP:["GOLD","POINT"]};
+const TK=["ZERO","1ST","2ND","3RD","4TH","5TH"];
+function tm(side){const t=B[side]||{};const c1=col(t.c1,"#444444");return{...t,c1,c2:col(t.c2,"#ffffff")}}
 
-let lastS={hs:null,as:null};
-function tm(side){const t=B[side]||{};return{...t,c1:col(t.c1,"#444444"),c2:col(t.c2,"#ffffff")}}
-function drawBug(){
- const el=$("bug");el.classList.toggle("on",!!B.bug&&want("bug"));
- const accent=col(B.accent,"#1a8a3c");document.documentElement.style.setProperty("--acc",accent);
- $("lg").innerHTML=okImg(B.logo)?`<img src="${esc(B.logo)}" alt="">`:"L27";
- for(const[s,k,id]of[["home","hs","th"],["away","as","ta"]]){const t=tm(s),v=+B[k]||0;
-  const box=$(id);box.style.setProperty("--c",t.c1);
-  const cur=box.querySelector(".sc");
-  if(!cur||box.dataset.k!==JSON.stringify([t.code,t.img,t.c1,t.c2])){box.dataset.k=JSON.stringify([t.code,t.img,t.c1,t.c2]);box.innerHTML=`${crest(t)}<b>${esc(t.code||t.short||"---")}</b><i class="sc">${v}</i>`}
-  else if(+cur.textContent!==v){cur.textContent=v;if(lastS[k]!==null){cur.classList.remove("pop");void cur.offsetWidth;cur.classList.add("pop")}}
-  lastS[k]=v}
+/* ---- scorebug bar ---- */
+const last={hs:null,as:null};
+function drawBar(){
+ document.documentElement.style.setProperty("--acc",col(B.accent,"#1a8a3c"));
+ $("bar").classList.toggle("on",!!B.bug);
+ const L=B.blogo||{},info=B.info||{};
+ $("bl").innerHTML=okImg(L.img)?`<img src="${esc(L.img)}" alt="">`:`<span class="t1">${esc(L.t1||info.round||"League 27")}</span><span class="t2">${esc(L.t2||"FOOTY")}</span>`;
+ const M=B.msg||{},msgOn=live(M);
+ for(const[s,k,id,p]of[["home","hs","th","h"],["away","as","ta","a"]]){const t=tm(s),v=+B[k]||0,box=$(id);
+  box.style.setProperty("--c",t.c1);box.style.setProperty("--cd",shade(t.c1,.45));
+  const key=JSON.stringify([t.name,t.short,t.img,t.c1,t.c2,t.code]);
+  if(box.dataset.k!==key){box.dataset.k=key;box.innerHTML=`<div class="cb">${crest(t)}</div><div class="nm">${esc(t.short||t.name||"")}</div><div class="sc">${v}</div>`}
+  const sc=box.querySelector(".sc");if(+sc.textContent!==v){sc.textContent=v;if(last[k]!==null){sc.classList.remove("pop");void sc.offsetWidth;sc.classList.add("pop")}}last[k]=v;
+  sc.classList.toggle("poss",B.poss===p)}
+ // message mode
+ $("bar").classList.toggle("msg",msgOn);
+ const mk=JSON.stringify(M);if($("mg").dataset.k!==mk){$("mg").dataset.k=mk;
+  const t=M.side==="h"?tm("home"):M.side==="a"?tm("away"):null;
+  $("mg").innerHTML=(M.pre?`<span class="pre">${esc(M.pre)}</span>`:"")+(t?crest(t):"")+
+   (M.kind==="stat"?`<span class="num">${esc(M.hv??"")}<i>|</i>${esc(M.av??"")}</span>`:M.main?`<span>${esc(M.main)}</span>`:"")+
+   (M.tag?`<span class="tag ${M.tc==="red"?"red":M.tc==="green"?"green":""}">${esc(M.tag)}</span>`:"")}
  const c=B.clock||{};$("clk").classList.toggle("hide",c.hide===true);
- $("cp").textContent=PER[c.per]||"1ST";
- const f=$("flag");const flag=(B.flag||"").trim();f.textContent=flag;f.classList.toggle("on",!!flag);
-}
-function tick(){$("ct").textContent=fmt(clockMs());
- const L=B.lower;if(L&&L.on&&+L.auto>0&&L.at&&now()>L.at+L.auto*1000&&$("lt").classList.contains("on"))$("lt").classList.remove("on")}
+ const P=PER[c.per]||PER["1"];$("cp").innerHTML=`<span>${P[0]}</span><span>${P[1]}</span>`;
+ // tackle count / six again
+ const six=recent(B.six,4500),tk=$("tk");
+ if(six){tk.className="tk six";tk.textContent="6 AGAIN"}
+ else if(B.tackle==null||B.tackle===""||c.hide===true){tk.className="tk off"}
+ else{const n=Math.max(0,Math.min(5,+B.tackle||0));tk.className="tk";tk.innerHTML=n===0?"ZERO":`${n}<small>${TK[n].slice(1)}</small>`}
+ const G=B.gain||{},gn=$("gn");if(live(G)&&+G.m>0){gn.className="gn";gn.innerHTML=`${+G.m}<small>M</small>GAIN`}else gn.className="gn off";
+ const PR=B.promo||{},pr=$("pr");
+ if(PR.l1||PR.l2){pr.className="pr";pr.innerHTML=`<svg viewBox="0 0 22 40"><path d="M3 2h16v8c0 6-3 10-8 11-5-1-8-5-8-11z M11 21v9 M5 36h12" stroke="#d9b45a" stroke-width="2.4" fill="#d9b45a33"/></svg><div><span>${esc(PR.l1||"")}</span><i>${esc(PR.l2||"")}</i></div>`}else pr.className="pr off"}
 
-let ltKey="";
-function drawLower(){const L=B.lower||{},el=$("lt");
- const show=!!L.on&&want("lower")&&!(+L.auto>0&&L.at&&now()>L.at+L.auto*1000);
- const t=tm(L.side==="a"?"away":"home");const key=JSON.stringify([L.id,L.kind,L.name,L.sub,L.side,t.c1,t.img]);
- if(key!==ltKey){ltKey=key;const ink=lum(t.c2)>150?"#111":"#fff";
-  el.style.setProperty("--c",t.c1);el.style.setProperty("--c2t",t.c2);el.style.setProperty("--c3",ink);
-  el.innerHTML=`<div class="cb">${crest(t)}</div>${L.kind?`<div class="ev">${esc(L.kind)}</div>`:""}<div class="tx"><b>${esc(L.name||"")}</b><small>${esc(L.sub||t.name||"")}</small></div>`;
-  if(show){el.classList.remove("on");void el.offsetWidth}}
- el.classList.toggle("on",show)}
+/* ---- scoring play bar ---- */
+let evId="";
+function drawEvent(){const E=B.event||{},el=$("ev"),on=recent(E,3400);
+ if(on&&E.id!==evId){evId=E.id;const w=esc(String(E.kind||"TRY").toUpperCase());const rep=Array(8).fill(`<span>${w}</span>`).join("");
+  el.innerHTML=`<div class="rp" style="left:40px">${rep}</div><div class="rp b">${w}</div>`}
+ el.classList.toggle("on",on)}
 
-/* ladder, same rules as the site */
+/* ---- replay wipe ---- */
+let wpId="";
+function drawWipe(){const W=B.wipe||{},el=$("wp");
+ if(recent(W,1800)){if(W.id!==wpId){wpId=W.id;$("wt").textContent=W.text||"FINALS FOOTY";el.classList.remove("go");void el.offsetWidth;el.classList.add("go")}}
+ else el.classList.remove("go")}
+
+/* ---- line-up strip ---- */
+let luKey="";
+function drawLineup(){const Lu=B.lineup||{},el=$("lu"),pl=Array.isArray(Lu.players)?Lu.players:[];
+ const per=Math.max(2,+Lu.per||4)*1000,pages=[];for(let i=0;i<pl.length;i+=3)pages.push(pl.slice(i,i+3));
+ let on=!!Lu.on&&pages.length>0,pg=0;
+ if(on){const k=Math.floor(Math.max(0,now()-(Lu.at||0))/per);if(!Lu.loop&&k>=pages.length)on=false;pg=k%pages.length}
+ el.classList.toggle("on",on);if(!on)return;
+ const t=tm(Lu.side==="a"?"away":"home"),P=pages[pg],inter=P.every(p=>/interchange|bench/i.test(p.pos||""));
+ const key=JSON.stringify([Lu.id,pg,t.short]);if(key===luKey)return;luKey=key;
+ const title=`${t.short||t.name||""} ${inter?"Interchange":"Line up"}`;
+ el.innerHTML=`<div class="top"><div class="ac"></div><div class="ttl">${esc(title)}</div><div class="pl fade">${P.map(p=>`<div><i>${esc(p.n)}</i>${esc(p.name)}</div>`).join("")}</div></div><div class="bot fade">${P.map(p=>`<div>${esc(inter?"Interchange":p.pos||"")}</div>`).join("")}</div>`}
+
+/* ---- name super ---- */
+let suKey="";
+function drawSuper(){const S=B.sup||{},el=$("su"),on=live(S);
+ const key=JSON.stringify([S.tag,S.name,S.sub,S.img]);if(key!==suKey){suKey=key;
+  el.innerHTML=`<div class="box"><div class="vt"><span>${esc(S.tag||"")}</span></div><div class="in">${okImg(S.img)?`<img class="ph" src="${esc(S.img)}" alt="">`:`<div class="ini">${esc(ini(S.name))}</div>`}<div class="nm">${esc(S.name||"")}</div></div></div><div class="sb">${esc(S.sub||"")}</div>`}
+ el.classList.toggle("on",on)}
+
+/* ---- player stats card ---- */
+let pcKey="";
+function drawCardP(){const C=B.pcard||{},el=$("pc"),on=live(C),t=tm(C.side==="a"?"away":"home");
+ const key=JSON.stringify([C,t.c1,t.img]);if(key!==pcKey){pcKey=key;
+  el.className="pc "+(C.where==="l"?"l":"r");el.style.setProperty("--c",shade(t.c1,.9));el.style.setProperty("--cd",shade(t.c1,.35));
+  const rows=Array.isArray(C.rows)?C.rows:[];
+  el.innerHTML=`<div class="vn"><span>${esc(C.name||"")}</span></div><div class="bd"><div class="hd">${okImg(C.img)?`<img class="ph" src="${esc(C.img)}" alt="">`:`<div class="ini">${esc(ini(C.name))}</div>`}${crest(t)}</div><table>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("")}</table></div>`}
+ el.classList.toggle("on",on)}
+
+/* ---- team headline ---- */
+let tnKey="";
+function drawTeamHead(){const T=B.tban||{},el=$("tn"),on=live(T),t=tm(T.side==="a"?"away":"home");
+ const tc=lum(t.c1)<95?t.c2:t.c1;const key=JSON.stringify([T.head,t.short,t.img,t.c1,t.c2]);
+ if(key!==tnKey){tnKey=key;el.style.setProperty("--tc",tc);el.style.setProperty("--g",shade(col(B.accent,"#1a8a3c"),.9)+"cc");
+  el.innerHTML=`${crest(t)}<div class="tx"><b>${esc(t.short||t.name||"")}</b><span>${esc(T.head||"")}</span></div>`}
+ el.classList.toggle("on",on)}
+
+/* ---- bunker ---- */
+function drawBunker(){$("bk").classList.toggle("on",!!B.bunker);$("bks").textContent=(B.blogo&&B.blogo.bunk)||"L27"}
+
+/* ---- centre cards ---- */
 function ladder(z){const teams=z.teams||[],rows=teams.map((t,i)=>({t,i,p:0,w:0,d:0,l:0,b:0,pf:0,pa:0}));const done=m=>typeof m.hs==="number"&&typeof m.as==="number";
  (z.draw||[]).forEach(r=>{const ms=r.matches||[];if(!ms.length)return;const inR=new Set();let all=true;
   ms.forEach(m=>{inR.add(+m.h);inR.add(+m.a);if(!done(m)){all=false;return}const H=rows[+m.h],A=rows[+m.a];if(!H||!A||H===A)return;
@@ -150,32 +312,33 @@ function ladder(z){const teams=z.teams||[],rows=teams.map((t,i)=>({t,i,p:0,w:0,d
  rows.forEach(x=>{x.pts=x.w*2+x.d+x.b*2;x.diff=x.pf-x.pa});
  return rows.sort((a,b)=>b.pts-a.pts||b.diff-a.diff||b.pf-a.pf||String(a.t.name).localeCompare(b.t.name))}
 function seasonZ(){if(!SITE||!Array.isArray(SITE.seasons))return null;const m=B.match;const s=m&&SITE.seasons[m.s]?m.s:+SITE.liveSeason;return SITE.seasons[s]||SITE.seasons[SITE.seasons.length-1]}
-
 let cardKey="";
-function drawCard(){const C=B.card||{},el=$("card"),show=!!C.on&&want("card");
+function drawCard(){const C=B.card||{},el=$("card"),show=!!C.on;
  const h=tm("home"),a=tm("away"),hs=+B.hs||0,as=+B.as||0,info=B.info||{};
- const comp=esc(info.comp||"League 27"),rl=esc(info.round||"");
- let html="";
+ const comp=esc(info.comp||"League 27"),rl=esc(info.round||"");let html="";
  if(C.type==="ladder"){const z=seasonZ();const rows=z?ladder(z):[];
-  html=`<div class="hd">Ladder<span>${comp}${z&&z.name?" · "+esc(z.name):""}</span></div><div class="bd"><table class="lad"><tr><th></th><th>Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>B</th><th>DIFF</th><th>PTS</th></tr>${rows.map((r,i)=>`<tr class="${i<4?"t4":i<6?"t6":""}"><td class="p"><i>${i+1}</i></td><td class="n"><span>${crest({...r.t,c1:col(r.t.c1,"#444444"),c2:col(r.t.c2,"#ffffff")})}${esc(r.t.name)}</span></td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.b}</td><td>${r.diff>0?"+":""}${r.diff}</td><td class="pts">${r.pts}</td></tr>`).join("")}</table></div>`}
- else{const head=C.type==="pre"?"Match day":C.type==="ht"?"Half time":C.type==="ft"?"Full time":esc(C.text||"");
-  const mid=C.type==="pre"?`<div class="mid">V</div>`:`<div class="big"><span class="${hs>=as?"win":"lose"}">${hs}</span><em>–</em><span class="${as>=hs?"win":"lose"}">${as}</span></div>`;
+  html=`<div class="hd">Ladder<span>${comp}${z&&z.name?" · "+esc(z.name):""}</span></div><div class="cb"><table class="lad"><tr><th></th><th>Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>B</th><th>DIFF</th><th>PTS</th></tr>${rows.map((r,i)=>`<tr class="${i<4?"t4":i<6?"t6":""}"><td class="p"><i>${i+1}</i></td><td class="n"><span>${crest({...r.t,c1:col(r.t.c1,"#444444"),c2:col(r.t.c2,"#ffffff")})}${esc(r.t.name)}</span></td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.b}</td><td>${r.diff>0?"+":""}${r.diff}</td><td class="pts">${r.pts}</td></tr>`).join("")}</table></div>`}
+ else{const head=C.type==="pre"?"Match day":C.type==="ht"?"Half time":C.type==="ft"?"Full time":"";
+  const mid=C.type==="pre"?`<div class="mid">V</div>`:`<div class="big"><span class="${hs>=as?"":"lose"}">${hs}</span><em>–</em><span class="${as>=hs?"":"lose"}">${as}</span></div>`;
   const side=t=>`<div class="side" style="--c:${t.c1}">${crest(t)}<b>${esc(t.short||t.name||"")}</b><i></i></div>`;
   const foot=[info.venue,info.when].filter(Boolean).map(esc).join("<span>·</span>");
-  html=`<div class="hd">${head}<span>${comp}${rl?" · "+rl:""}</span></div><div class="bd"><div class="vs">${side(h)}${mid}${side(a)}</div></div>${foot?`<div class="ft">${foot}</div>`:""}`}
- const key=html;if(key!==cardKey){cardKey=key;el.innerHTML=html}
+  html=`<div class="hd">${head}<span>${comp}${rl?" · "+rl:""}</span></div><div class="cb"><div class="vs">${side(h)}${mid}${side(a)}</div></div>${foot?`<div class="ft">${foot}</div>`:""}`}
+ if(html!==cardKey){cardKey=html;el.innerHTML=html}
  el.classList.toggle("on",show)}
 
-function draw(){try{drawBug();drawLower();drawCard();tick()}catch(e){console.error(e)}}
+function draw(){for(const f of[drawBar,drawEvent,drawWipe,drawLineup,drawSuper,drawCardP,drawTeamHead,drawBunker,drawCard])try{f()}catch(e){console.error(e)}tick()}
+function tick(){$("ct").textContent=fmt(clockMs())}
+// timed graphics (auto-hide, line-up pages, 6 again, event bar) need re-checking every so often
+setInterval(()=>{tick();try{drawBar();drawEvent();drawWipe();drawLineup();drawSuper();drawCardP();drawTeamHead()}catch(e){}},250);
+
+let ladKey="";
+function got(d){B=d||{};const C=B.card||{},k=C.on&&C.type==="ladder"?String(C.at||1):"";if(k&&k!==ladKey)loadSite();ladKey=k;draw()}
 async function load(){if(!sb)return;try{const{data}=await sb.from("broadcast").select("data").eq("id",1).maybeSingle();if(data&&data.data)got(data.data)}catch(e){}}
 async function loadSite(){if(!sb)return;try{const{data}=await sb.from("site").select("data").eq("id",1).maybeSingle();if(data&&data.data){SITE=data.data;cardKey="";draw()}}catch(e){}}
-
-setInterval(tick,250);
+draw();
 sync().then(load);loadSite();
-let ladKey="";
-function got(d){B=d;const C=B.card||{},k=C.on&&C.type==="ladder"?String(C.at||1):"";if(k&&k!==ladKey)loadSite();ladKey=k;draw()}
 if(sb){sb.channel("bc-overlay").on("postgres_changes",{event:"*",schema:"public",table:"broadcast"},p=>{if(p.new&&p.new.data)got(p.new.data)}).subscribe()}
-setInterval(load,5000);       // safety net if the live connection drops
+setInterval(load,5000);
 setInterval(loadSite,60000);
 setInterval(sync,120000);
 })();

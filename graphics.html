@@ -8,56 +8,67 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0b0e0d;--card:#151a18;--card2:#1d2421;--line:#2a322e;--ink:#eef2ef;--mut:#93a09a;--acc:#1a8a3c;--g2:#7be33b;--red:#d8423a}
+:root{color-scheme:dark;--bg:#0b0e0d;--card:#151a18;--card2:#1d2421;--line:#2a322e;--ink:#eef2ef;--mut:#93a09a;--acc:#1a8a3c;--g2:#7be33b}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.35 Barlow,system-ui,sans-serif}
-button,select,input{font:inherit;color:inherit}
-button{cursor:pointer;border:0;border-radius:8px;background:var(--card2);padding:10px 14px;font-weight:600;min-height:42px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:8px;background:var(--card2);padding:9px 12px;font-weight:600;min-height:42px}
 button:hover{filter:brightness(1.15)}
 button.go{background:var(--acc);color:#fff}
 button.live{background:var(--g2);color:#08250f}
 button.danger{background:#3a1715;color:#ffb3ad}
 button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:2px solid var(--g2);outline-offset:2px}
-select,input[type=text],input[type=number],input[type=email],input[type=password]{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:42px}
+select,input[type=text],input[type=number],input[type=email],input[type=password],textarea{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:42px}
+textarea{min-height:120px;resize:vertical;font-family:ui-monospace,Menlo,monospace;font-size:13px;line-height:1.45}
 label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+a{color:var(--g2)}
 header{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
 header h1{font:800 26px/1 "Barlow Condensed";margin:0;letter-spacing:.5px;flex:1}
 header h1 small{font:600 15px Barlow;color:var(--mut);margin-left:8px;letter-spacing:0}
 .dot{width:10px;height:10px;border-radius:50%;background:#666;display:inline-block;margin-right:6px}
 .dot.ok{background:var(--g2)}
-.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:16px 18px 40px;max-width:1400px;margin:0 auto}
+.wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:16px 18px 40px;max-width:1500px;margin:0 auto;align-items:start}
+@media(min-width:1500px){.wrap{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:900px){.wrap{grid-template-columns:1fr}}
 .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
 .box h2{font:800 20px/1 "Barlow Condensed";letter-spacing:1px;text-transform:uppercase;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .box h2 .st{font:600 13px Barlow;letter-spacing:0;text-transform:none;color:var(--mut)}
+.box h3{font:800 16px/1 "Barlow Condensed";letter-spacing:1px;text-transform:uppercase;margin:16px 0 8px;color:var(--mut)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
 .row>*{flex:1}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row>.nf{flex:0 0 auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mt{margin-top:10px}
 .hint{color:var(--mut);font-size:13px;margin:8px 0 0}
-.span2{grid-column:1/-1}
 .pv{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000;border:1px solid var(--line)}
 .pv iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0;pointer-events:none}
 .score{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .team{background:var(--card2);border-radius:12px;padding:12px;border-top:6px solid var(--c)}
-.team .nm{font:800 22px/1 "Barlow Condensed";text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
-.team .val{font:800 72px/1 "Barlow Condensed";text-align:center;margin:8px 0;font-variant-numeric:tabular-nums}
+.team .nm{font:800 22px/1 "Barlow Condensed";text-transform:uppercase}
+.team .val{font:800 64px/1 "Barlow Condensed";text-align:center;margin:6px 0;font-variant-numeric:tabular-nums}
 .team .btns{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
-.team .btns button{padding:8px 6px;min-height:40px}
+.team .btns button{padding:7px 6px;min-height:40px}
 .clock{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.clock .t{font:800 56px/1 "Barlow Condensed";font-variant-numeric:tabular-nums;min-width:150px}
-.clock .p{font:800 20px/1 "Barlow Condensed";background:var(--acc);padding:6px 9px;border-radius:6px}
+.clock .t{font:800 54px/1 "Barlow Condensed";font-variant-numeric:tabular-nums;min-width:140px}
+.clock .p{font:800 18px/1 "Barlow Condensed";background:var(--acc);padding:6px 9px;border-radius:6px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg button{flex:1;min-width:70px}
-.gfx{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
-.gfx button{min-height:56px;font:800 18px "Barlow Condensed";letter-spacing:1px;text-transform:uppercase}
+.seg button{flex:1;min-width:64px}
+.gfx{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.gfx button{min-height:52px;font:800 17px "Barlow Condensed";letter-spacing:1px;text-transform:uppercase}
+.onair{font:700 12px Barlow;color:#08250f;background:var(--g2);border-radius:20px;padding:3px 9px;display:none}
+.onair.on{display:inline-block}
 .url{display:flex;gap:8px}
 .url input{font-family:ui-monospace,monospace;font-size:13px}
 .chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px}
+.up{position:relative;overflow:hidden}
+.up input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.thumb{width:42px;height:42px;border-radius:8px;object-fit:cover;background:var(--card2);flex:0 0 auto}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#111;padding:10px 16px;border-radius:10px;font-weight:600;z-index:20;box-shadow:0 10px 30px #0008}
 .gate{max-width:420px;margin:12vh auto;padding:24px}
 .gate h1{font:800 34px/1 "Barlow Condensed";margin:0 0 8px}
 .gate form{display:grid;gap:12px;margin-top:16px}
+.hide{display:none!important}
 </style>
 </head>
 <body>
@@ -67,18 +78,21 @@ header h1 small{font:600 15px Barlow;color:var(--mut);margin-left:8px;letter-spa
 (()=>{
 const SB_URL="https://hubjjoaulhrniuccaxff.supabase.co",SB_KEY="sb_publishable_uqf5cNlPRA1vnJBOHQUAjQ_o2AgLe_x";
 const $=id=>document.getElementById(id);
+const v=id=>($(id)||{}).value||"";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const col=(c,f)=>/^#[0-9a-f]{6}$/i.test(c||"")?c:f;
+const okImg=u=>typeof u==="string"&&(/^https:\/\/hubjjoaulhrniuccaxff\.supabase\.co\/storage\/v1\/object\/public\/images\/[\w.-]+$/.test(u)||/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(u));
+const rid=()=>Math.random().toString(36).slice(2,10);
 const app=$("app");
 let sb=null;try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){}
-let B={},SITE=null,off=0,live=false;
+let B={},SITE=null,off=0,connected=false;
 const now=()=>Date.now()+off;
 function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 
 /* ---------- login gate: only League 27 admins ---------- */
 async function isAdmin(){const{data}=await sb.auth.getUser();if(!data||!data.user)return false;const r=await sb.rpc("is_admin");return!!r.data}
 function gate(msg){app.innerHTML=`<div class="gate"><h1>Stream graphics</h1><p class="hint">Log in with a League 27 admin account to run the stream graphics. It's the same login as the site editor.</p>
- <form id="lf"><label>Email<input id="le" type="email" autocomplete="email" required></label><label>Password<input id="lp" type="password" autocomplete="current-password" required></label><button class="go" type="submit">Log in</button><p class="hint" id="lm">${esc(msg||"")}</p></form><p class="hint"><a href="/" style="color:var(--g2)">← Back to League 27</a></p></div>`;
+ <form id="lf"><label>Email<input id="le" type="email" autocomplete="email" required></label><label>Password<input id="lp" type="password" autocomplete="current-password" required></label><button class="go" type="submit">Log in</button><p class="hint" id="lm">${esc(msg||"")}</p></form><p class="hint"><a href="/">← Back to League 27</a></p></div>`;
  $("lf").addEventListener("submit",async e=>{e.preventDefault();$("lm").textContent="Logging in…";
   const{error}=await sb.auth.signInWithPassword({email:$("le").value.trim(),password:$("lp").value});
   if(error){$("lm").textContent=error.message;return}
@@ -91,6 +105,13 @@ async function loadB(){const{data}=await sb.from("broadcast").select("data").eq(
 async function loadSite(){const{data}=await sb.from("site").select("data").eq("id",1).maybeSingle();if(data&&data.data)SITE=data.data}
 let q=Promise.resolve();
 function patch(p){Object.assign(B,p);paint();q=q.then(()=>sb.rpc("broadcast_patch",{p})).then(r=>{if(r&&r.error)toast(/not_admin/.test(r.error.message)?"This account can't change the graphics":"Couldn't update: "+r.error.message)}).catch(()=>toast("Couldn't reach the server"))}
+async function upload(file){if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type))throw new Error("Use a PNG, JPG, WebP or GIF image");
+ const bmp=await createImageBitmap(file),max=600,sc=Math.min(1,max/Math.max(bmp.width,bmp.height));
+ const c=document.createElement("canvas");c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+ const type=file.type==="image/jpeg"?"image/jpeg":"image/png";const blob=await new Promise(r=>c.toBlob(r,type,.88));
+ const name=`gfx-${Date.now()}-${rid()}.${type==="image/png"?"png":"jpg"}`;
+ const{error}=await sb.storage.from("images").upload(name,blob,{contentType:type,cacheControl:"31536000"});if(error)throw new Error("Upload failed: "+error.message);
+ return sb.storage.from("images").getPublicUrl(name).data.publicUrl}
 
 const seasons=()=>SITE&&Array.isArray(SITE.seasons)?SITE.seasons:[];
 let selS=null;
@@ -103,6 +124,10 @@ function allMatches(s){const z=seasons()[s];if(!z)return[];const out=[];
  return out}
 const mkey=m=>m?`${m.kind}:${m.r}:${m.m}`:"";
 const dDay=d=>{const x=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||"");if(!x)return"";return new Date(+x[1],+x[2]-1,+x[3]).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"})};
+const side2key=s=>s==="a"?"away":"home";
+const tShort=s=>{const t=B[side2key(s)]||{};return t.short||t.name||(s==="a"?"Away":"Home")};
+function sitePlayers(s){const sn=B.match?B.match.s:curS(),T=teamsOf(sn),t=B[side2key(s)]||{},i=T.findIndex(x=>x.name===t.name&&x.code===t.code);
+ return i<0?[]:((seasons()[sn]||{}).players||[]).filter(p=>+p.team===i)}
 
 /* ---------- clock ---------- */
 const HALF=40*60000;
@@ -111,127 +136,236 @@ const fmt=ms=>{const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padSt
 const PER={"1":"1st half","2":"2nd half",HT:"Half time",FT:"Full time",GP:"Golden point",PRE:"Pre-game"};
 function setClock(c){patch({clock:{...(B.clock||{}),...c}})}
 
-/* ---------- UI ---------- */
-const EVENTS=["Try","Conversion","Penalty goal","Field goal","Sin bin","Send off","Captain's challenge","Player of the match","Injury"];
-const POINTS=[["Try",4],["Conversion",2],["Penalty goal",2],["Field goal",1]];
-let lowSide="h",autoBanner=true;
-function shell(){const host=location.origin;
+/* ---------- what's on air ---------- */
+const alive=o=>!!(o&&o.on&&!(+o.auto>0&&o.at&&now()>o.at+o.auto*1000));
+function lineupAlive(){const L=B.lineup||{},n=Math.ceil(((L.players||[]).length)/3);if(!L.on||!n)return false;if(L.loop)return true;return now()-(L.at||0)<n*Math.max(2,+L.per||4)*1000}
+function liveKeys(){const k=new Set(),C=B.card||{};if(B.bug)k.add("bug");if(B.bunker)k.add("bunker");if(C.on)k.add("card:"+C.type);
+ if(alive(B.msg))k.add("msg");if(alive(B.sup))k.add("sup");if(lineupAlive())k.add("lineup");if(alive(B.pcard))k.add("pcard");if(alive(B.tban))k.add("tban");if(alive(B.gain))k.add("gain");
+ k.add("poss:"+(B.poss||"none"));k.add("tk:"+(B.tackle==null||B.tackle===""?"off":+B.tackle));k.add("per:"+((B.clock||{}).per||"1"));return k}
+
+/* ---------- layout (built once; live bits update in paint) ---------- */
+const UI={msgSide:"h",luSide:"h",pcSide:"h",pcWhere:"r",tbSide:"a",autoEv:true};
+const POS={1:"Fullback",2:"Wing",3:"Centre",4:"Centre",5:"Wing",6:"Five-eighth",7:"Halfback",8:"Prop",9:"Hooker",10:"Prop",11:"Second row",12:"Second row",13:"Lock"};
+const posOf=n=>POS[n]||(n>=14&&n<=17?"Interchange":n>=18?"Reserve":"");
+const MSGT={text:"Message / news",inter:"Interchange",bunker:"On field call",ref:"Video referee",stat:"Team stat"};
+const sideSeg=(name)=>`<div class="seg"><button data-side="${name}:h" class="sd-${name}-h">${esc(tShort("h"))}</button><button data-side="${name}:a" class="sd-${name}-a">${esc(tShort("a"))}</button></div>`;
+const showHide=(k,label)=>`<div class="row mt"><button class="go" data-act="${k}:show" data-lk="${k}">${label||"Show"}</button><button class="danger nf" data-act="${k}:hide">Hide</button></div>`;
+const autoF=(id,def)=>`<label>Hide after (seconds, 0 = stays up)<input type="number" id="${id}" min="0" max="600" value="${def}"></label>`;
+
+function shell(){const host=location.origin,PR=B.promo||{},BL=B.blogo||{};
  app.innerHTML=`<header><h1>League 27 <small>Stream graphics</small></h1><span class="hint" style="margin:0"><span class="dot" id="ld"></span><span id="lt">Connecting…</span></span><a href="/" style="color:var(--mut);font-size:14px">Site</a><button id="out">Log out</button></header>
  <div class="wrap">
-  <section class="box"><h2>Live preview<span class="st">What OBS shows</span></h2><div class="pv" id="pv"><iframe src="/overlay.html?preview" title="Overlay preview" tabindex="-1"></iframe></div>
-   <h2 style="margin-top:16px">Graphics</h2><div class="gfx" id="gfx"></div>
-   <p class="hint">One graphic in the middle of the screen at a time. Tap a live one again to hide it.</p></section>
-  <section class="box"><h2>Match</h2><div id="mbox"></div></section>
-  <section class="box"><h2>Score<span class="st" id="sst"></span></h2><div id="sbox"></div></section>
-  <section class="box"><h2>Clock</h2><div id="cbox"></div></section>
-  <section class="box"><h2>Banner<span class="st">Bottom-left pop-up</span></h2><div id="lbox"></div></section>
-  <section class="box"><h2>OBS setup</h2>
-   <label>Browser source URL (1920 × 1080)<span class="url"><input id="ourl" type="text" readonly value="${esc(host)}/overlay.html"><button id="cp">Copy</button></span></label>
-   <p class="hint">In OBS: Sources → + → Browser. Paste the URL, set width 1920 and height 1080, and leave "Shutdown source when not visible" off. The background is see-through, and nothing shows until you switch it on here.</p>
-   <p class="hint">Want this panel inside OBS too? Docks → Custom Browser Docks, and add <b>${esc(host)}/graphics.html</b>. Log in once and it stays logged in.</p>
-   <p class="hint">Anyone with League 27 edit access can log in here and run the graphics at the same time. Everyone sees the same live state.</p></section>
+ <section class="box"><h2>Live preview<span class="st">What OBS shows</span></h2><div class="pv" id="pv"><iframe src="/overlay.html?preview" title="Overlay preview" tabindex="-1"></iframe></div>
+  <h3>On air</h3><div class="gfx"><button data-act="bug:toggle" data-lk="bug">Scorebug</button><button data-act="bunker:toggle" data-lk="bunker">Bunker tag</button><button data-act="all:hide" class="danger">Hide all</button></div>
+  <h3>Replay wipe</h3><div class="row"><label>Wipe text<input type="text" id="wpt" value="${esc((B.wipe&&B.wipe.text)||"Finals Footy")}"></label><button class="go nf" data-act="wipe:go">Play wipe</button></div>
+  <p class="hint">Plays the full-screen swipe. Hit it as you cut to a replay, and again as you cut back.</p></section>
+
+ <section class="box"><h2>Match</h2><div id="mbox"></div></section>
+
+ <section class="box"><h2>Score<span class="st" id="sst"></span></h2>
+  <div class="score">${["h","a"].map(s=>`<div class="team" id="tm_${s}"><div class="nm" id="tn_${s}"></div><div class="val" id="tv_${s}">0</div>
+   <div class="btns"><button data-pt="${s}:4:Try">+4 Try</button><button data-pt="${s}:2:Conversion">+2 Conv</button><button data-pt="${s}:2:Penalty goal">+2 Penalty</button><button data-pt="${s}:1:Field goal">+1 Field goal</button><button data-pt="${s}:-1:">−1</button><button data-pt="${s}:-4:">−4</button></div></div>`).join("")}</div>
+  <label class="chk mt"><input type="checkbox" id="aev" checked> Show the TRY / CONVERSION bar when I add points</label>
+  <div class="row mt"><button id="s0" class="danger">Reset to 0–0</button><button id="sv" class="go">Save score to the draw</button></div>
+  <p class="hint" id="svh"></p></section>
+
+ <section class="box"><h2>Clock</h2>
+  <div class="clock"><span class="t" id="ct">00:00</span><span class="p" id="cpl">1st half</span><button id="cr" style="min-width:100px">Start</button></div>
+  <div class="seg mt">${[["PRE","Pre-game"],["1","1st half"],["HT","Half time"],["2","2nd half"],["FT","Full time"],["GP","Golden pt"]].map(([k,l])=>`<button data-per="${k}" data-lk="per:${k}">${l}</button>`).join("")}</div>
+  <div class="row mt"><button data-adj="-60000">−1m</button><button data-adj="-1000">−1s</button><button data-adj="1000">+1s</button><button data-adj="60000">+1m</button></div>
+  <div class="row mt"><label>Set time (mm:ss)<input type="text" id="cset" placeholder="23:45" inputmode="numeric"></label><button id="cgo" class="nf">Set</button><label class="chk nf" style="padding-bottom:10px"><input type="checkbox" id="ch"> Hide clock</label></div>
+  <p class="hint">Halves are 40 minutes. 2nd half starts at 40:00, golden point at 80:00.</p></section>
+
+ <section class="box"><h2>Possession & tackle count</h2>
+  <label>Team with the ball (red line under their score)</label>
+  <div class="seg" style="margin-top:4px"><button data-poss="h" data-lk="poss:h" id="ps_h">Home</button><button data-poss="a" data-lk="poss:a" id="ps_a">Away</button><button data-poss="" data-lk="poss:none">None</button></div>
+  <h3>Tackle count</h3>
+  <div class="seg">${["Zero","1st","2nd","3rd","4th","5th"].map((l,i)=>`<button data-tk="${i}" data-lk="tk:${i}">${l}</button>`).join("")}</div>
+  <div class="row mt"><button class="go" id="tnext">Next tackle</button><button id="six">6 Again</button><button class="nf danger" data-tk="" data-lk="tk:off">Hide count</button></div>
+  <p class="hint">Next tackle after the 5th hands the ball over and goes back to Zero. 6 Again flashes "6 AGAIN" and resets to Zero.</p>
+  <h3>Metres gained badge</h3>
+  <div class="row"><label>Metres<input type="number" id="gm" min="1" max="110" placeholder="71"></label><button class="go nf" data-act="gain:show" data-lk="gain">Show</button><button class="danger nf" data-act="gain:hide">Hide</button></div></section>
+
+ <section class="box"><h2>Scorebug message<span class="onair" data-on="msg">On air</span></h2>
+  <label>Type<select id="mt">${Object.entries(MSGT).map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select></label>
+  <div id="mfields" class="mt"></div>
+  <div class="two mt">${autoF("mau",8)}</div>
+  ${showHide("msg")}
+  <p class="hint">The team names tuck away and the message slides into the scorebug, like INTERCHANGE · MOSES LEOTA · OFF.</p></section>
+
+ <section class="box"><h2>Name box<span class="onair" data-on="sup">On air</span></h2>
+  <div class="two"><label>Tag<input type="text" id="sut" list="sutl" value="Commentator"></label><datalist id="sutl"><option value="Commentator"><option value="Expert"><option value="Sideline"><option value="Coach"><option value="Captain"></datalist>
+  <label>Name<input type="text" id="sun" placeholder="Brenton Speed"></label></div>
+  <label class="mt">Second line<input type="text" id="sus" placeholder="e.g. 17 finals appearances"></label>
+  <div class="row mt"><img class="thumb" id="supi" alt=""><button class="up nf">Upload headshot<input type="file" accept="image/*" data-up="sup"></button><button class="nf" data-act="supimg:clear">No photo</button></div>
+  <div class="two mt">${autoF("sua",10)}</div>
+  ${showHide("sup")}</section>
+
+ <section class="box"><h2>Team line-up<span class="onair" data-on="lineup">On air</span></h2>
+  ${sideSeg("lu")}
+  <label class="mt">Team list, one player per line: number, name, position (position is optional)<textarea id="lut" placeholder="1 D Edwards, Fullback&#10;2 T Jenkins, Wing&#10;…&#10;14 J Cogger, Interchange"></textarea></label>
+  <div class="row mt"><button class="nf" id="lufill">Fill from site players</button><label>Seconds per 3 players<input type="number" id="lup" min="2" max="20" value="4"></label><label class="chk nf" style="padding-bottom:10px"><input type="checkbox" id="lul"> Keep looping</label></div>
+  ${showHide("lineup","Show line-up")}
+  <p class="hint">Shows 3 players at a time along the scorebug. Players listed as Interchange get their own "INTERCHANGE" pages. Each team's list is saved for next time.</p></section>
+
+ <section class="box"><h2>Player stats card<span class="onair" data-on="pcard">On air</span></h2>
+  ${sideSeg("pc")}
+  <div class="row mt"><label>Player<input type="text" id="pcn" list="pcl" placeholder="S Smith"></label><datalist id="pcl"></datalist><img class="thumb" id="pci" alt=""><button class="up nf">Photo<input type="file" accept="image/*" data-up="pc"></button></div>
+  <label class="mt">Stats, one per line (label then number)<textarea id="pcs">Tries 0&#10;Goals 0&#10;Points 0&#10;Runs 0&#10;Metres gained 0&#10;Tackles 0</textarea></label>
+  <div class="two mt"><label>Screen side<select id="pcw"><option value="r">Right</option><option value="l">Left</option></select></label>${autoF("pca",12)}</div>
+  ${showHide("pcard")}</section>
+
+ <section class="box"><h2>Big screen cards</h2>
+  <div class="gfx">${[["pre","Pre-match"],["ht","Half time"],["ft","Full time"],["ladder","Ladder"]].map(([k,l])=>`<button data-card="${k}" data-lk="card:${k}">${l}</button>`).join("")}<button data-card="off" class="danger">Hide card</button></div>
+  <h3>Team headline<span class="onair" data-on="tban" style="margin-left:8px">On air</span></h3>
+  ${sideSeg("tb")}
+  <label class="mt">Headline<input type="text" id="tbh" value="${new Date().getFullYear()} Grand Finalists"></label>
+  <div class="two mt">${autoF("tba",0)}</div>
+  ${showHide("tban")}
+  <p class="hint">Bottom-left crest, team name and headline, like "KNIGHTS · 2026 GRAND FINALISTS". Best with the scorebug hidden.</p></section>
+
+ <section class="box"><h2>Scorebug look</h2>
+  <div class="two"><label>Logo top line<input type="text" id="bl1" value="${esc(BL.t1||"")}" placeholder="(round name)"></label><label>Logo big word<input type="text" id="bl2" value="${esc(BL.t2||"")}" placeholder="FOOTY"></label></div>
+  <div class="row mt"><img class="thumb" id="bli" alt=""><button class="up nf">Logo image instead<input type="file" accept="image/*" data-up="blogo"></button><button class="nf" data-act="blimg:clear">Use text</button></div>
+  <div class="two mt"><label>Right side line 1<input type="text" id="pr1" value="${esc(PR.l1||"")}" placeholder="Winner will play Roosters"></label><label>Right side line 2<input type="text" id="pr2" value="${esc(PR.l2||"")}" placeholder="in Grand Final"></label></div>
+  <label class="mt">Small text on the Bunker tag<input type="text" id="bks" value="${esc(BL.bunk||"L27")}"></label>
+  <div class="row mt"><button class="go" id="lookgo">Update scorebug</button></div>
+  <p class="hint">Leave the right side lines empty to hide that box.</p></section>
+
+ <section class="box"><h2>OBS setup</h2>
+  <label>Browser source URL (1920 × 1080)<span class="url"><input id="ourl" type="text" readonly value="${esc(host)}/overlay.html"><button id="cp">Copy</button></span></label>
+  <p class="hint">In OBS: Sources → + → Browser. Paste the URL, set width 1920 and height 1080, and leave "Shutdown source when not visible" off. The background is see-through, and nothing shows until you switch it on here.</p>
+  <p class="hint">Want this panel inside OBS too? Docks → Custom Browser Docks, and add <b>${esc(host)}/graphics.html</b>.</p>
+  <p class="hint">Anyone with League 27 edit access can log in here and run the graphics at the same time. Everyone sees the same live state.</p></section>
  </div>`;
  $("out").onclick=async()=>{await sb.auth.signOut();gate("Logged out")};
- $("cp").onclick=()=>{navigator.clipboard.writeText($("ourl").value).then(()=>toast("Copied"),()=>{$("ourl").select()})};
- const fit=()=>{const p=$("pv");if(!p)return;p.querySelector("iframe").style.transform=`scale(${p.clientWidth/1920})`};new ResizeObserver(fit).observe($("pv"));fit()}
+ $("cp").onclick=()=>{navigator.clipboard.writeText($("ourl").value).then(()=>toast("Copied"),()=>$("ourl").select())};
+ const fit=()=>{const p=$("pv");if(p)p.querySelector("iframe").style.transform=`scale(${p.clientWidth/1920})`};new ResizeObserver(fit).observe($("pv"));fit();
+ $("aev").onchange=e=>{UI.autoEv=e.target.checked};
+ $("mt").onchange=()=>msgFields();msgFields();
+ bindClock();bindScore();
+ $("lufill").onclick=()=>{const P=sitePlayers(UI.luSide);if(!P.length){toast("No players for this team on the site yet");return}$("lut").value=P.map((p,i)=>`${i+1} ${p.name}, ${posOf(i+1)}`).join("\n");saveList()};
+ $("lut").oninput=()=>{clearTimeout(saveList.t);saveList.t=setTimeout(saveList,800)};
+ $("pcn").oninput=()=>{const p=[...sitePlayers("h"),...sitePlayers("a")].find(x=>x.name===v("pcn"));if(p&&okImg(p.img)){UI.pcImg=p.img;thumbs()}};
+ $("lookgo").onclick=()=>patch({blogo:{...(B.blogo||{}),t1:v("bl1").trim(),t2:v("bl2").trim(),bunk:v("bks").trim()},promo:{l1:v("pr1").trim(),l2:v("pr2").trim()}});
+ UI.supImg=(B.sup&&B.sup.img)||"";UI.pcImg="";
+ rebuildTeamBits();paintMatch(true);thumbs()}
 
-function paint(){if(!$("gfx"))return;
- // keep whatever someone is typing when another update comes in
- const ae=document.activeElement,fid=ae&&ae.id&&ae.tagName==="INPUT"?ae.id:null,fv=fid?ae.value:null;let s0=null,s1=null;try{s0=ae.selectionStart;s1=ae.selectionEnd}catch(e){}
- paintAll();
- if(fid&&$(fid)){const n=$(fid);n.value=fv;n.focus();try{if(s0!=null)n.setSelectionRange(s0,s1)}catch(e){}}}
-function paintAll(){
- const C=B.card||{},on=k=>k==="bug"?!!B.bug:(C.on&&C.type===k);
- $("gfx").innerHTML=[["bug","Scorebug"],["pre","Pre-match"],["ht","Half time"],["ft","Full time"],["ladder","Ladder"]].map(([k,l])=>`<button data-g="${k}" class="${on(k)?"live":""}">${l}${on(k)?" · Live":""}</button>`).join("")+`<button data-g="off" class="danger">Hide all</button>`;
- paintMatch();paintScore();paintClock();paintLower()}
+function thumbs(){for(const[id,u]of[["supi",UI.supImg],["pci",UI.pcImg],["bli",(B.blogo||{}).img]]){const im=$(id);if(!im)continue;if(okImg(u)){im.src=u;im.style.visibility="visible"}else im.style.visibility="hidden"}}
 
-function paintMatch(){const el=$("mbox");if(!SITE){el.innerHTML=`<p class="hint">Loading the draw…</p>`;return}
+function msgFields(){const t=v("mt"),el=$("mfields");const M=B.msg&&B.msg.kind===t?B.msg:{};
+ const sides=`<label>Team (shows their crest)</label>${sideSeg("msg")}`;
+ if(t==="text")el.innerHTML=`<label>Message<input type="text" id="mmain" value="${esc(M.main||"")}" placeholder="N Cleary moved to bench with foot injury"></label><label class="chk mt"><input type="checkbox" id="mcr"${M.side?" checked":""}> Show a team crest</label><div class="mt">${sideSeg("msg")}</div>`;
+ else if(t==="inter")el.innerHTML=`${sides}<div class="two mt"><label>Player<input type="text" id="mmain" list="mpl" value="${esc(M.main||"")}" placeholder="Moses Leota"></label><label>On or off<select id="mtag"><option${M.tag==="OFF"?" selected":""}>OFF</option><option${M.tag==="ON"?" selected":""}>ON</option></select></label></div><datalist id="mpl">${sitePlayers(UI.msgSide).map(p=>`<option value="${esc(p.name)}">`).join("")}</datalist>`;
+ else if(t==="bunker")el.innerHTML=`<div class="two"><label>Words<input type="text" id="mpre" value="${esc(M.pre||"On field call")}"></label><label>Call<select id="mtag">${["NO TRY","TRY","PENALTY","SIN BIN","NO FOUL PLAY"].map(x=>`<option${M.tag===x?" selected":""}>${x}</option>`).join("")}</select></label></div><p class="hint">TRY shows green, everything else red. Use "Bunker decision" as the words once it's been decided.</p>`;
+ else if(t==="ref")el.innerHTML=`<label>Video referee name<input type="text" id="mmain" value="${esc(M.main||"")}" placeholder="Chris Butler"></label>`;
+ else el.innerHTML=`<label>Stat<input type="text" id="mpre" value="${esc(M.pre||"")}" placeholder="Errors - 2nd half"></label><div class="two mt"><label>${esc(tShort("h"))}<input type="text" id="mhv" value="${esc(M.hv??"")}"></label><label>${esc(tShort("a"))}<input type="text" id="mav" value="${esc(M.av??"")}"></label></div>`;
+ sideClasses()}
+function msgFromForm(){const t=v("mt"),o={kind:t,on:true,at:now(),auto:Math.max(0,+v("mau")||0),id:rid()};
+ if(t==="text"){o.main=v("mmain").trim();o.side=$("mcr")&&$("mcr").checked?UI.msgSide:""}
+ else if(t==="inter"){o.pre="Interchange";o.side=UI.msgSide;o.main=v("mmain").trim();o.tag=v("mtag");o.tc=o.tag==="ON"?"green":"red"}
+ else if(t==="bunker"){o.pre=v("mpre").trim();o.tag=v("mtag");o.tc=o.tag==="TRY"?"green":"red"}
+ else if(t==="ref"){o.main="Video referee: "+v("mmain").trim()}
+ else{o.pre=v("mpre").trim();o.hv=v("mhv").trim();o.av=v("mav").trim()}
+ return o}
+
+function parseList(txt){return txt.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const m=/^(\d+)[.)]?\s+(.+)$/.exec(l);let n="",rest=l;if(m){n=m[1];rest=m[2]}
+ const parts=rest.split(/\s*[,|]\s*/);const name=parts[0];const pos=parts[1]||(n?posOf(+n):"");return{n,name,pos}})}
+function listKey(s){const t=B[side2key(s)]||{};return t.name||s}
+function saveList(){const k=listKey(UI.luSide);patch({lists:{...(B.lists||{}),[k]:v("lut")}})}
+function loadList(){const el=$("lut");if(el)el.value=(B.lists||{})[listKey(UI.luSide)]||""}
+
+function rebuildTeamBits(){for(const s of["h","a"]){const t=B[side2key(s)]||{};const tm=$("tm_"+s);if(tm)tm.style.setProperty("--c",col(t.c1,"#444"));const n=$("tn_"+s);if(n)n.textContent=t.short||t.name||(s==="h"?"Home":"Away");const ps=$("ps_"+s);if(ps)ps.textContent=t.short||t.name||(s==="h"?"Home":"Away")}
+ document.querySelectorAll("[data-side]").forEach(b=>{const s=b.dataset.side.split(":")[1];b.textContent=tShort(s)});
+ const dl=$("pcl");if(dl)dl.innerHTML=sitePlayers(UI.pcSide).map(p=>`<option value="${esc(p.name)}">`).join("");
+ loadList();sideClasses()}
+function sideClasses(){document.querySelectorAll("[data-side]").forEach(b=>{const[n,s]=b.dataset.side.split(":");const cur={msg:UI.msgSide,lu:UI.luSide,pc:UI.pcSide,tb:UI.tbSide}[n];b.classList.toggle("live",cur===s)})}
+
+/* ---------- match box ---------- */
+let teamSig="";
+function paintMatch(force){const el=$("mbox");if(!el)return;if(!force&&el.contains(document.activeElement))return;
+ if(!SITE){el.innerHTML=`<p class="hint">Loading the draw…</p>`;return}
  const Z=seasons(),s=curS(),T=teamsOf(s),ms=allMatches(s),cur=B.match&&B.match.s===s?mkey(B.match):"";
- const info=B.info||{},h=B.home||{},a=B.away||{};
- const tIdx=t=>T.findIndex(x=>x.name===t.name&&x.code===t.code);
+ const info=B.info||{},h=B.home||{},a=B.away||{};const tIdx=t=>T.findIndex(x=>x.name===t.name&&x.code===t.code);
  el.innerHTML=`${Z.length>1?`<label>Season<select id="msea">${Z.map((z,i)=>`<option value="${i}"${i===s?" selected":""}>${esc(z.name||`Season ${i+1}`)}</option>`).join("")}</select></label>`:""}
- <label style="margin-top:8px">Game from the draw<select id="mpick"><option value="">Pick a game…</option>${ms.map(x=>{const H=T[+x.g.h],A=T[+x.g.a];return`<option value="${mkey(x)}"${mkey(x)===cur?" selected":""}>${esc(x.label)} · ${esc(H?H.short||H.name:"TBC")} v ${esc(A?A.short||A.name:"TBC")}${typeof x.g.hs==="number"?` (${x.g.hs}–${x.g.as})`:""}${x.g.date?` · ${esc(dDay(x.g.date))}`:""}</option>`}).join("")}</select></label>
- <div class="two" style="margin-top:8px"><label>Home<select id="mh">${T.map((t,i)=>`<option value="${i}"${i===tIdx(h)?" selected":""}>${esc(t.name)}</option>`).join("")}${tIdx(h)<0?`<option selected value="">${esc(h.name||"—")}</option>`:""}</select></label>
+ <label class="mt">Game from the draw<select id="mpick"><option value="">Pick a game…</option>${ms.map(x=>{const H=T[+x.g.h],A=T[+x.g.a];return`<option value="${mkey(x)}"${mkey(x)===cur?" selected":""}>${esc(x.label)} · ${esc(H?H.short||H.name:"TBC")} v ${esc(A?A.short||A.name:"TBC")}${typeof x.g.hs==="number"?` (${x.g.hs}–${x.g.as})`:""}${x.g.date?` · ${esc(dDay(x.g.date))}`:""}</option>`}).join("")}</select></label>
+ <div class="two mt"><label>Home<select id="mh">${T.map((t,i)=>`<option value="${i}"${i===tIdx(h)?" selected":""}>${esc(t.name)}</option>`).join("")}${tIdx(h)<0?`<option selected value="">${esc(h.name||"—")}</option>`:""}</select></label>
  <label>Away<select id="ma">${T.map((t,i)=>`<option value="${i}"${i===tIdx(a)?" selected":""}>${esc(t.name)}</option>`).join("")}${tIdx(a)<0?`<option selected value="">${esc(a.name||"—")}</option>`:""}</select></label></div>
- <div class="two" style="margin-top:8px"><label>Round label<input type="text" id="ir" value="${esc(info.round||"")}" placeholder="Round 7"></label><label>Competition<input type="text" id="ic" value="${esc(info.comp||"")}" placeholder="L27 Premiership"></label>
+ <div class="two mt"><label>Round label<input type="text" id="ir" value="${esc(info.round||"")}" placeholder="Round 7"></label><label>Competition<input type="text" id="ic" value="${esc(info.comp||"")}" placeholder="L27 Premiership"></label>
  <label>Venue<input type="text" id="iv" value="${esc(info.venue||"")}"></label><label>Date / time<input type="text" id="iw" value="${esc(info.when||"")}"></label></div>
- <p class="hint">Picking a game fills in the teams, labels and any score already in the draw. You can type over the labels.</p>`;
- if($("msea"))$("msea").onchange=e=>{selS=+e.target.value;paintMatch()};
+ <p class="hint">Picking a game fills in the teams, labels and any score already in the draw.</p>`;
+ if($("msea"))$("msea").onchange=e=>{selS=+e.target.value;paintMatch(true)};
  $("mpick").onchange=e=>{const x=ms.find(y=>mkey(y)===e.target.value);if(!x)return;const g=x.g;
   patch({match:{s,kind:x.kind,r:x.r,m:x.m},home:snap(T[+g.h]),away:snap(T[+g.a]),hs:typeof g.hs==="number"?g.hs:0,as:typeof g.as==="number"?g.as:0,
    info:{round:x.label,comp:(SITE.season&&SITE.season.comp)||"League 27",venue:g.venue||"",when:[dDay(g.date),g.time].filter(Boolean).join(" · ")},
-   accent:col(SITE.brand&&SITE.brand.accent,"#1a8a3c"),logo:(SITE.brand&&SITE.brand.logo)||""});paint()};
+   accent:col(SITE.brand&&SITE.brand.accent,"#1a8a3c")});paintMatch(true)};
  $("mh").onchange=e=>{const t=T[+e.target.value];if(t)patch({home:snap(t),match:null})};
  $("ma").onchange=e=>{const t=T[+e.target.value];if(t)patch({away:snap(t),match:null})};
- for(const[id,k]of[["ir","round"],["ic","comp"],["iv","venue"],["iw","when"]])$(id).oninput=e=>{const v=e.target.value;clearTimeout(infoT[k]);infoT[k]=setTimeout(()=>patch({info:{...(B.info||{}),[k]:v}}),400)}}
+ for(const[id,k]of[["ir","round"],["ic","comp"],["iv","venue"],["iw","when"]])$(id).oninput=e=>{const val=e.target.value;clearTimeout(infoT[k]);infoT[k]=setTimeout(()=>patch({info:{...(B.info||{}),[k]:val}}),400)}}
 const infoT={};
 
-function playersOf(side){const s=B.match?B.match.s:curS(),T=teamsOf(s),t=B[side]||{},i=T.findIndex(x=>x.name===t.name&&x.code===t.code);
- return i<0?[]:((seasons()[s]||{}).players||[]).filter(p=>+p.team===i).map(p=>p.name)}
-
-function paintScore(){const el=$("sbox"),h=B.home||{},a=B.away||{};
- const col1=(side,k,t)=>`<div class="team" style="--c:${col(t.c1,"#444")}"><div class="nm"><span>${esc(t.short||t.name||"Home")}</span></div><div class="val">${+B[k]||0}</div>
-  <div class="btns">${POINTS.map(([n,v])=>`<button data-pt="${k}:${v}:${esc(n)}">+${v} ${esc(n==="Penalty goal"?"Penalty":n==="Conversion"?"Conv":n)}</button>`).join("")}<button data-pt="${k}:-1:">−1</button><button data-pt="${k}:-4:">−4</button></div>
-  <label style="margin-top:8px">Scorer (for the banner)<input type="text" list="pl_${side}" id="sc_${side}" placeholder="Player name"></label><datalist id="pl_${side}">${playersOf(side==="h"?"home":"away").map(n=>`<option value="${esc(n)}">`).join("")}</datalist></div>`;
- const keep={h:$("sc_h")?$("sc_h").value:"",a:$("sc_a")?$("sc_a").value:""};
- const can=!!B.match;
- el.innerHTML=`<div class="score">${col1("h","hs",h)}${col1("a","as",a)}</div>
- <label class="chk" style="margin-top:12px"><input type="checkbox" id="ab"${autoBanner?" checked":""}> Pop up a banner when I add points (Try, Conversion…)</label>
- <div class="row" style="margin-top:12px"><button id="s0" class="danger">Reset to 0–0</button><button id="sv" class="go"${can?"":" disabled"}>Save score to the draw</button></div>
- <p class="hint">${can?"Save score to the draw puts this score on the game in the draw, so the ladder and results update for everyone.":"Pick a game from the draw to be able to save the result to it."}</p>`;
- $("sc_h").value=keep.h;$("sc_a").value=keep.a;
- $("sst").textContent=can?"":"Not linked to a game";
- $("ab").onchange=e=>{autoBanner=e.target.checked};
- $("s0").onclick=e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tap again to reset";return}patch({hs:0,as:0})};
- $("sv").onclick=async e=>{const b=e.target,m=B.match;if(!m)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent=`Tap again: save ${+B.hs||0}–${+B.as||0} to the draw`;return}
-  b.disabled=true;const{error}=await sb.rpc("set_match_score",{s:m.s,kind:m.kind,r:m.r,m:m.m,hs:+B.hs||0,aws:+B.as||0});
-  if(error)toast("Couldn't save: "+error.message);else{toast("Saved. The draw and ladder are updated");await loadSite()}paintScore()}}
-
-function paintClock(){const el=$("cbox"),c=B.clock||{};
- el.innerHTML=`<div class="clock"><span class="t" id="ct">${fmt(clockMs())}</span><span class="p">${esc(PER[c.per]||"1st half")}</span><button id="cr" class="${c.run?"":"go"}" style="min-width:110px">${c.run?"Pause":"Start"}</button></div>
- <div class="seg" style="margin-top:12px">${[["PRE","Pre-game"],["1","1st half"],["HT","Half time"],["2","2nd half"],["FT","Full time"],["GP","Golden pt"]].map(([k,l])=>`<button data-per="${k}" class="${(c.per||"1")===k?"live":""}">${l}</button>`).join("")}</div>
- <div class="row" style="margin-top:12px"><button data-adj="-60000">−1m</button><button data-adj="-1000">−1s</button><button data-adj="1000">+1s</button><button data-adj="60000">+1m</button></div>
- <div class="row" style="margin-top:8px"><label>Set time (mm:ss)<input type="text" id="cset" placeholder="23:45" inputmode="numeric"></label><button id="cgo" style="flex:0 0 auto">Set</button>
- <label class="chk" style="flex:0 0 auto;padding-bottom:10px"><input type="checkbox" id="ch"${c.hide?" checked":""}> Hide clock</label></div>
- <p class="hint">Halves are 40 minutes. 2nd half starts the clock at 40:00, and golden point at 80:00. Half time and full time stop the clock.</p>
- <label style="margin-top:10px">Flag under the scorebug<span class="row"><input type="text" id="fl" value="${esc(B.flag||"")}" placeholder="e.g. SIX AGAIN, BUNKER REVIEW"><button id="fla" style="flex:0 0 auto">Show</button><button id="flx" style="flex:0 0 auto">Clear</button></span></label>`;
- $("cr").onclick=()=>{const cc=B.clock||{};if(cc.run)setClock({run:false,base:clockMs(),at:0});else setClock({run:true,base:+cc.base||0,at:now(),per:cc.per&&cc.per!=="PRE"&&cc.per!=="HT"&&cc.per!=="FT"?cc.per:(cc.per==="HT"?"2":"1")})};
- el.querySelectorAll("[data-per]").forEach(b=>b.onclick=()=>{const k=b.dataset.per,base={PRE:0,"1":0,"2":HALF,GP:2*HALF}[k];
+/* ---------- score & clock bindings ---------- */
+function bindScore(){
+ $("s0").onclick=e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tap again to reset";setTimeout(()=>{delete b.dataset.sure;b.textContent="Reset to 0–0"},4000);return}delete b.dataset.sure;b.textContent="Reset to 0–0";patch({hs:0,as:0})};
+ $("sv").onclick=async e=>{const b=e.target,m=B.match;if(!m)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent=`Tap again: save ${+B.hs||0}–${+B.as||0} to the draw`;setTimeout(()=>{delete b.dataset.sure;b.textContent="Save score to the draw"},5000);return}
+  delete b.dataset.sure;b.textContent="Save score to the draw";b.disabled=true;const{error}=await sb.rpc("set_match_score",{s:m.s,kind:m.kind,r:m.r,m:m.m,hs:+B.hs||0,aws:+B.as||0});
+  b.disabled=false;if(error)toast("Couldn't save: "+error.message);else{toast("Saved. The draw and ladder are updated");await loadSite();paintMatch(true)}}}
+function bindClock(){
+ $("cr").onclick=()=>{const c=B.clock||{};if(c.run)setClock({run:false,base:clockMs(),at:0});else setClock({run:true,base:+c.base||0,at:now(),per:c.per&&!["PRE","HT","FT"].includes(c.per)?c.per:(c.per==="HT"?"2":"1")})};
+ document.querySelectorAll("[data-per]").forEach(b=>b.onclick=()=>{const k=b.dataset.per,base={PRE:0,"1":0,"2":HALF,GP:2*HALF}[k];
   if(k==="HT"||k==="FT")setClock({per:k,run:false,base:k==="HT"?HALF:Math.max(clockMs(),2*HALF),at:0});else setClock({per:k,run:false,base,at:0})});
- el.querySelectorAll("[data-adj]").forEach(b=>b.onclick=()=>{const cc=B.clock||{},ms=Math.max(0,clockMs()+ +b.dataset.adj);setClock(cc.run?{base:ms,at:now()}:{base:ms})});
- $("cgo").onclick=()=>{const x=/^(\d{1,3}):?(\d{2})$/.exec($("cset").value.trim());if(!x){toast("Type the time like 23:45");return}const ms=(+x[1]*60+ +x[2])*1000,cc=B.clock||{};setClock(cc.run?{base:ms,at:now()}:{base:ms})};
- $("ch").onchange=e=>setClock({hide:e.target.checked});
- $("fla").onclick=()=>patch({flag:$("fl").value.trim().toUpperCase()});$("flx").onclick=()=>patch({flag:""})}
+ document.querySelectorAll("[data-adj]").forEach(b=>b.onclick=()=>{const c=B.clock||{},ms=Math.max(0,clockMs()+ +b.dataset.adj);setClock(c.run?{base:ms,at:now()}:{base:ms})});
+ $("cgo").onclick=()=>{const x=/^(\d{1,3}):?(\d{2})$/.exec(v("cset").trim());if(!x){toast("Type the time like 23:45");return}const ms=(+x[1]*60+ +x[2])*1000,c=B.clock||{};setClock(c.run?{base:ms,at:now()}:{base:ms})};
+ $("ch").onchange=e=>setClock({hide:e.target.checked})}
 
-function paintLower(){const el=$("lbox"),L=B.lower||{},h=B.home||{},a=B.away||{};
- const keep=$("lname")?{k:$("lkind").value,n:$("lname").value,s:$("lsub").value,au:$("lauto").value}:{k:L.kind||"Try",n:L.name||"",s:L.sub||"",au:L.auto!=null?L.auto:8};
- const opts=EVENTS.map(e=>`<option${e===keep.k?" selected":""}>${esc(e)}</option>`).join("")+(EVENTS.includes(keep.k)||!keep.k?"":`<option selected>${esc(keep.k)}</option>`);
- el.innerHTML=`<div class="seg"><button data-ls="h" class="${lowSide==="h"?"live":""}">${esc(h.short||"Home")}</button><button data-ls="a" class="${lowSide==="a"?"live":""}">${esc(a.short||"Away")}</button></div>
- <div class="two" style="margin-top:10px"><label>Big word<select id="lkind">${opts}<option value="">(none)</option></select></label><label>Hide after (seconds, 0 = stays up)<input type="number" id="lauto" min="0" max="120" value="${esc(keep.au)}"></label>
- <label>Name<input type="text" id="lname" list="lpl" value="${esc(keep.n)}" placeholder="Player name"></label><label>Second line<input type="text" id="lsub" value="${esc(keep.s)}" placeholder="e.g. 23rd minute (blank = club name)"></label></div>
- <datalist id="lpl">${playersOf(lowSide==="h"?"home":"away").map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
- <div class="row" style="margin-top:12px"><button id="lgo" class="${L.on?"live":"go"}">${L.on?"Show again":"Show banner"}</button><button id="lx" class="danger"${L.on?"":" disabled"}>Hide banner</button></div>`;
- el.querySelectorAll("[data-ls]").forEach(b=>b.onclick=()=>{lowSide=b.dataset.ls;paintLower()});
- $("lgo").onclick=()=>showLower({kind:$("lkind").value,name:$("lname").value.trim(),sub:$("lsub").value.trim(),side:lowSide,auto:Math.max(0,+$("lauto").value||0)});
- $("lx").onclick=()=>patch({lower:{...(B.lower||{}),on:false}})}
-function showLower(o){patch({lower:{...o,on:true,id:Math.random().toString(36).slice(2),at:now()}})}
+/* ---------- paint: only live state, never the forms someone is typing in ---------- */
+let lastTeams="";
+function paint(){if(!$("ct"))return;
+ const K=liveKeys();document.querySelectorAll("[data-lk]").forEach(b=>b.classList.toggle("live",K.has(b.dataset.lk)));
+ document.querySelectorAll("[data-on]").forEach(b=>b.classList.toggle("on",K.has(b.dataset.on)));
+ $("tv_h").textContent=+B.hs||0;$("tv_a").textContent=+B.as||0;
+ const sig=JSON.stringify([B.home,B.away]);if(sig!==lastTeams){lastTeams=sig;rebuildTeamBits();msgFields()}
+ const can=!!B.match;$("sv").disabled=!can;$("sst").textContent=can?"":"Not linked to a game";
+ $("svh").textContent=can?"Save score to the draw puts this score on the game in the draw, so the ladder and results update for everyone.":"Pick a game from the draw to be able to save the result to it.";
+ const c=B.clock||{};$("cpl").textContent=PER[c.per]||"1st half";$("cr").textContent=c.run?"Pause":"Start";$("cr").className=c.run?"":"go";$("ch").checked=!!c.hide;
+ thumbs()}
 
+/* ---------- actions ---------- */
 app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const D=b.dataset;
- if(D.g){const C=B.card||{};
-  if(D.g==="off")patch({bug:false,card:{...C,on:false},lower:{...(B.lower||{}),on:false},flag:""});
-  else if(D.g==="bug")patch({bug:!B.bug});
-  else patch({card:C.on&&C.type===D.g?{...C,on:false}:{type:D.g,on:true,at:Date.now()}});
-  if(D.g==="ladder")loadSite();return}
- if(D.pt){const[k,v,name]=D.pt.split(":");const nv=Math.max(0,(+B[k]||0)+ +v);const p={[k]:nv};
-  if(+v>0&&autoBanner&&name){const side=k==="hs"?"h":"a";const who=($("sc_"+side)||{}).value||"";const t=B[side==="h"?"home":"away"]||{};
-   p.lower={kind:name,name:who.trim(),sub:who.trim()?(t.name||""):"",side,auto:8,on:true,id:Math.random().toString(36).slice(2),at:now()}}
-  patch(p)}});
+ if(D.side){const[n,s]=D.side.split(":");if(n==="msg")UI.msgSide=s;if(n==="lu"){UI.luSide=s;loadList()}if(n==="pc"){UI.pcSide=s;rebuildTeamBits()}if(n==="tb")UI.tbSide=s;if(n==="msg"&&v("mt")==="inter")msgFields();sideClasses();return}
+ if(D.pt){const[s,val,name]=D.pt.split(":");const k=s==="h"?"hs":"as";const p={[k]:Math.max(0,(+B[k]||0)+ +val)};
+  if(+val>0&&UI.autoEv&&name)p.event={kind:name,at:now(),id:rid()};patch(p);return}
+ if(D.poss!==undefined){patch({poss:D.poss,tackle:D.poss?0:B.tackle});return}
+ if(D.tk!==undefined){patch({tackle:D.tk===""?null:+D.tk});return}
+ if(D.card){const C=B.card||{};patch({card:D.card==="off"?{...C,on:false}:C.on&&C.type===D.card?{...C,on:false}:{type:D.card,on:true,at:Date.now()}});return}
+ if(!D.act)return;const[k,a]=D.act.split(":");
+ if(k==="bug")patch({bug:!B.bug});
+ else if(k==="bunker")patch({bunker:!B.bunker});
+ else if(k==="all")patch({bug:false,bunker:false,card:{...(B.card||{}),on:false},msg:{...(B.msg||{}),on:false},sup:{...(B.sup||{}),on:false},lineup:{...(B.lineup||{}),on:false},pcard:{...(B.pcard||{}),on:false},tban:{...(B.tban||{}),on:false},gain:{...(B.gain||{}),on:false}});
+ else if(k==="wipe")patch({wipe:{at:now(),id:rid(),text:v("wpt").trim()||"Finals Footy"}});
+ else if(k==="gain"){if(a==="hide")patch({gain:{...(B.gain||{}),on:false}});else{const m=Math.round(+v("gm"));if(!(m>0)){toast("Type the metres first");return}patch({gain:{on:true,m,at:now(),auto:6}})}}
+ else if(k==="msg"){if(a==="hide")patch({msg:{...(B.msg||{}),on:false}});else patch({msg:msgFromForm()})}
+ else if(k==="sup"){if(a==="hide")patch({sup:{...(B.sup||{}),on:false}});else{if(!v("sun").trim()){toast("Type a name first");return}patch({sup:{on:true,tag:v("sut").trim(),name:v("sun").trim(),sub:v("sus").trim(),img:UI.supImg||"",auto:Math.max(0,+v("sua")||0),at:now()}})}}
+ else if(k==="supimg"){UI.supImg="";thumbs()}
+ else if(k==="blimg")patch({blogo:{...(B.blogo||{}),img:""}});
+ else if(k==="lineup"){if(a==="hide")patch({lineup:{...(B.lineup||{}),on:false}});else{const players=parseList(v("lut"));if(!players.length){toast("Add the team list first");return}saveList();patch({lineup:{on:true,side:UI.luSide,players,per:Math.max(2,+v("lup")||4),loop:$("lul").checked,at:now(),id:rid()}})}}
+ else if(k==="pcard"){if(a==="hide")patch({pcard:{...(B.pcard||{}),on:false}});else{const rows=v("pcs").split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const m=/^(.*?)\s+(\S+)$/.exec(l);return m?[m[1],m[2]]:[l,""]});
+  if(!v("pcn").trim()){toast("Type the player's name first");return}patch({pcard:{on:true,side:UI.pcSide,name:v("pcn").trim(),img:UI.pcImg||"",rows,where:v("pcw"),auto:Math.max(0,+v("pca")||0),at:now()}})}}
+ else if(k==="tban"){if(a==="hide")patch({tban:{...(B.tban||{}),on:false}});else patch({tban:{on:true,side:UI.tbSide,head:v("tbh").trim(),auto:Math.max(0,+v("tba")||0),at:now()}})}});
 
-function status(ok){live=ok;const d=$("ld"),t=$("lt");if(d){d.classList.toggle("ok",ok);t.textContent=ok?"Live":"Reconnecting…"}}
-async function start(){shell();await Promise.all([sync(),loadSite()]);await loadB();if(B.accent)document.documentElement.style.setProperty("--acc",col(B.accent,"#1a8a3c"));paint();
- sb.channel("bc-panel").on("postgres_changes",{event:"*",schema:"public",table:"broadcast"},p=>{if(p.new&&p.new.data){B=p.new.data;paint()}}).subscribe(s=>status(s==="SUBSCRIBED"));
+app.addEventListener("click",e=>{if(e.target.id==="tnext"){const t=B.tackle==null||B.tackle===""?-1:+B.tackle;if(t>=5){patch({tackle:0,poss:B.poss==="h"?"a":B.poss==="a"?"h":B.poss})}else patch({tackle:t+1})}
+ if(e.target.id==="six")patch({six:{at:now()},tackle:0})});
+
+app.addEventListener("change",async e=>{const t=e.target;if(!t.dataset.up)return;const f=t.files&&t.files[0];if(!f)return;const lab=t.parentElement;const old=lab.firstChild.textContent;lab.firstChild.textContent="Uploading…";
+ try{const url=await upload(f);if(t.dataset.up==="sup")UI.supImg=url;else if(t.dataset.up==="pc")UI.pcImg=url;else if(t.dataset.up==="blogo")patch({blogo:{...(B.blogo||{}),img:url}});thumbs();toast("Uploaded")}
+ catch(err){toast(err.message||"Upload failed")}finally{lab.firstChild.textContent=old;t.value=""}});
+
+function status(ok){connected=ok;const d=$("ld"),t=$("lt");if(d){d.classList.toggle("ok",ok);t.textContent=ok?"Live":"Reconnecting…"}}
+async function start(){await Promise.all([sync(),loadSite()]);try{await loadB()}catch(e){}shell();paint();
+ sb.channel("bc-panel").on("postgres_changes",{event:"*",schema:"public",table:"broadcast"},p=>{if(p.new&&p.new.data){const hadMatch=mkey(B.match);B=p.new.data;paint();if(mkey(B.match)!==hadMatch)paintMatch()}}).subscribe(s=>status(s==="SUBSCRIBED"));
  setInterval(()=>{const t=$("ct");if(t)t.textContent=fmt(clockMs())},250);
- setInterval(()=>{if(!live)loadB()},5000);setInterval(sync,120000)}
+ setInterval(paint,1000);  // timed graphics drop off air on their own
+ setInterval(()=>{if(!connected)loadB()},5000);setInterval(sync,120000)}
 
 (async()=>{if(!sb){gate("Can't reach the League 27 server right now.");return}
  try{if(await isAdmin())start();else gate("")}catch(e){gate("")}})();
